@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Check, Copy, ShieldCheck, Wand2 } from 'lucide-react';
+import { Check, Copy, Download, ShieldCheck, Wand2 } from 'lucide-react';
+import { THUMBLAB_NPX_BASE } from '../engine/privacy-audit';
 import type { AutoFixAction, PlatformAuditResult } from '../engine/types';
 import { COPY, type Lang } from '../i18n';
 
@@ -9,6 +10,7 @@ interface InspectorRailProps {
   overallScore: number;
   overallGrade: string;
   onApplyFix: (action: AutoFixAction) => void;
+  onExportAuditCard: () => Promise<void> | void;
 }
 
 export const InspectorRail: React.FC<InspectorRailProps> = ({
@@ -17,9 +19,11 @@ export const InspectorRail: React.FC<InspectorRailProps> = ({
   overallScore,
   overallGrade,
   onApplyFix,
+  onExportAuditCard,
 }) => {
   const t = COPY[lang];
   const [copied, setCopied] = useState(false);
+  const [exportState, setExportState] = useState<'idle' | 'saving' | 'saved'>('idle');
 
   const gradeClass =
     result.grade === 'S' || result.grade === 'A'
@@ -28,12 +32,24 @@ export const InspectorRail: React.FC<InspectorRailProps> = ({
       ? 'warn'
       : 'fail';
 
-  const cliCmd = `npx thumblab audit cover.png --platform ${result.platformId}`;
+  const cliCmd = `${THUMBLAB_NPX_BASE} audit cover.png --platform ${result.platformId}`;
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(cliCmd).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
+  };
+
+  const handleExportCard = async () => {
+    if (exportState === 'saving') return;
+    setExportState('saving');
+    try {
+      await onExportAuditCard();
+      setExportState('saved');
+      window.setTimeout(() => setExportState('idle'), 1800);
+    } catch {
+      setExportState('idle');
+    }
   };
 
   return (
@@ -164,6 +180,15 @@ export const InspectorRail: React.FC<InspectorRailProps> = ({
             </div>
           </div>
         </div>
+
+        <button
+          type="button"
+          className="btn-primary export-card-cta"
+          onClick={() => void handleExportCard()}
+        >
+          {exportState === 'saved' ? <Check size={14} /> : <Download size={14} />}
+          <span>{exportState === 'saved' ? t.exportedAuditCard : t.exportAuditCard}</span>
+        </button>
       </div>
 
       {/* Safe-Zone Diagnostic Findings */}

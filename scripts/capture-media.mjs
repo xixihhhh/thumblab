@@ -194,7 +194,7 @@ try {
       <div class="metrics">
         <div class="m"><div class="m-val" style="color:#EF4444">6 Platforms</div><div class="m-lbl">YT · Bili · XHS · Douyin · TT · WX</div></div>
         <div class="m"><div class="m-val" style="color:#22C55E">120px Squint</div><div class="m-lbl">Deterministic CTR Vision</div></div>
-        <div class="m"><div class="m-val" style="color:#F59E0B">CLI + MCP</div><div class="m-lbl">npx thumblab audit &amp; mcp</div></div>
+        <div class="m"><div class="m-val" style="color:#F59E0B">CLI + MCP</div><div class="m-lbl">thumblab audit &amp; mcp</div></div>
         <div class="m"><div class="m-val">Offline PWA</div><div class="m-lbl">EN / 中文 · MIT License</div></div>
       </div>
     </div>

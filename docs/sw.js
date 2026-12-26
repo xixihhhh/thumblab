@@ -1,12 +1,12 @@
-const CACHE_NAME = 'thumblab-v0.1.0';
+const CACHE_NAME = 'thumblab-v0.2.0';
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
-  "./assets/index-5v9hFS-6.js",
-  "./assets/index-TIWK3wBv.css"
+  "./assets/index-P1regW6a.js",
+  "./assets/index-cmWSNb8I.css"
 ];
 
 self.addEventListener('install', (event) => {

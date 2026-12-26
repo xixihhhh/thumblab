@@ -27,7 +27,7 @@ body:
     attributes:
       label: Steps to Reproduce
       placeholder: |
-        1. Run `npx thumblab audit cover.png --platform youtube`
+        1. Run `npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab audit cover.png --platform youtube`
         2. Observe...
     validations:
       required: true

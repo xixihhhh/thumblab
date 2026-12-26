@@ -51,7 +51,7 @@ describe('CLI image I/O and audit commands', () => {
 
     const ver = runCli(['--version']);
     expect(ver.exitCode).toBe(0);
-    expect(ver.stdout).toContain('0.1.0');
+    expect(ver.stdout).toContain('0.2.0');
   });
 
   it('audits real PNG files and outputs valid deterministic JSON', () => {

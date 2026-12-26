@@ -16,6 +16,7 @@ import {
   renderStudioDemoToCanvas,
 } from '../engine/composer';
 import { isPlatformId } from '../engine/platforms';
+import { detectInitialLang, THUMBLAB_NPX_BASE } from '../engine/privacy-audit';
 import { PEER_FEED_CARDS, type SamplePresetId } from '../engine/samples';
 import type {
   AutoFixAction,
@@ -28,10 +29,12 @@ import type {
 } from '../engine/types';
 import { COPY, type Lang } from '../i18n';
 import { AuditWorkbench } from './AuditWorkbench';
+import { downloadAuditCardPng } from './audit-card-export';
 import { Composer } from './Composer';
 import { FeedSimulator } from './FeedSimulator';
 import { InspectorRail } from './InspectorRail';
 import { ThumbLabLogo } from './Logo';
+import { PrivacyAuditPill } from './PrivacyAuditPill';
 
 type ModeTab = 'feed' | 'audit' | 'composer';
 
@@ -60,14 +63,18 @@ function getInitialQueryParams() {
   const themeRaw = sp.get('theme');
   const appTheme: FeedTheme = themeRaw === 'light' ? 'light' : 'dark';
 
-  const langRaw = sp.get('lang');
-  const savedLang = localStorage.getItem('thumblab-lang');
-  const lang: Lang =
-    langRaw === 'zh' || langRaw === 'en'
-      ? langRaw
-      : savedLang === 'zh' || savedLang === 'en'
-      ? savedLang
-      : 'en';
+  const savedLang = (() => {
+    try {
+      return localStorage.getItem('thumblab-lang');
+    } catch {
+      return null;
+    }
+  })();
+  const lang: Lang = detectInitialLang(
+    window.location.search,
+    savedLang,
+    typeof navigator !== 'undefined' ? navigator.language : '',
+  );
 
   const overlay = sp.get('overlay') !== '0';
 
@@ -116,6 +123,7 @@ export const App: React.FC = () => {
   const [composerState, setComposerState] = useState<ComposerState>(DEFAULT_COMPOSER_STATE);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [mobilePane, setMobilePane] = useState<'stage' | 'inspector'>('stage');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const t = COPY[lang];
@@ -267,7 +275,7 @@ export const App: React.FC = () => {
           <ThumbLabLogo size={24} />
           <div className="brand-name">
             <span>ThumbLab</span>
-            <span className="brand-badge mono">{t.offlineBadge}</span>
+            <PrivacyAuditPill lang={lang} />
           </div>
         </div>
 
@@ -326,7 +334,7 @@ export const App: React.FC = () => {
 
           <button
             type="button"
-            className="btn-outline"
+            className="btn-outline topbar-upload-btn"
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload size={13} />
@@ -356,7 +364,7 @@ export const App: React.FC = () => {
             {lang === 'en' ? '中文' : 'EN'}
           </button>
 
-          <button type="button" className="btn-primary" onClick={handleInstallClick}>
+          <button type="button" className="btn-primary topbar-install-btn" onClick={handleInstallClick}>
             <Download size={13} />
             <span>{t.installCta}</span>
           </button>
@@ -364,7 +372,7 @@ export const App: React.FC = () => {
       </header>
 
       {/* Main Split Darkroom Workbench */}
-      <main className="workspace">
+      <main className="workspace" data-mobile-pane={mobilePane}>
         <section className="stage-pane">
           {tab === 'feed' && (
             <FeedSimulator
@@ -420,8 +428,70 @@ export const App: React.FC = () => {
           overallScore={auditReport.overallScore}
           overallGrade={auditReport.overallGrade}
           onApplyFix={handleApplyFix}
+          onExportAuditCard={() =>
+            downloadAuditCardPng(coverUrl, auditReport, platform, lang, appTheme).then(() => {})
+          }
         />
       </main>
+
+      {/* Mobile (<900px) Touch-Safe Bottom Navigation Switcher */}
+      <nav className="mobile-bottom-nav" aria-label="Mobile workspace navigation">
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobilePane === 'stage' && tab === 'feed' ? 'active' : ''}`}
+          onClick={() => {
+            setTab('feed');
+            setMobilePane('stage');
+          }}
+        >
+          <Grid2x2 size={15} />
+          <span>{t.mobileNavFeed}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobilePane === 'stage' && tab === 'audit' ? 'active' : ''}`}
+          onClick={() => {
+            setTab('audit');
+            setMobilePane('stage');
+          }}
+        >
+          <ScanEye size={15} />
+          <span>{t.mobileNavXray}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobilePane === 'stage' && tab === 'composer' ? 'active' : ''}`}
+          onClick={() => {
+            setTab('composer');
+            setMobilePane('stage');
+          }}
+        >
+          <SlidersHorizontal size={15} />
+          <span>{t.mobileNavStudio}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobilePane === 'inspector' ? 'active' : ''}`}
+          onClick={() => setMobilePane('inspector')}
+        >
+          <span
+            className="mono"
+            style={{
+              fontSize: 12,
+              fontWeight: 800,
+              color:
+                currentResult.grade === 'S' || currentResult.grade === 'A'
+                  ? 'var(--signal-emerald)'
+                  : currentResult.grade === 'B'
+                  ? 'var(--signal-amber)'
+                  : 'var(--signal-vermilion)',
+            }}
+          >
+            {currentResult.grade} · {currentResult.score}
+          </span>
+          <span>{t.mobileNavReport}</span>
+        </button>
+      </nav>
 
       {/* Offline Install / CLI Modal */}
       {showInstallModal && (
@@ -449,8 +519,8 @@ export const App: React.FC = () => {
                 overflowX: 'auto',
               }}
             >
-{`npx thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin
-npx thumblab mcp`}
+{`${THUMBLAB_NPX_BASE} audit cover.png --platform youtube,bilibili,xiaohongshu,douyin
+${THUMBLAB_NPX_BASE} mcp`}
             </pre>
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <button

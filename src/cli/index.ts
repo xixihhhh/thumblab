@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { auditPlatform, auditThumbnail, ENGINE_VERSION } from '../engine/auditor.js';
 import { renderSafeZoneOverlayRgba } from '../engine/image-ops.js';
 import {
@@ -221,13 +222,21 @@ export function runCli(argv: string[]): CliResult {
   }
 }
 
-// Execute when invoked directly as CLI binary
-const isMain =
-  typeof process !== 'undefined' &&
-  process.argv[1] &&
-  (process.argv[1].endsWith('index.js') || process.argv[1].endsWith('thumblab'));
+// Execute when invoked directly as CLI binary (resolving npm/npx bin symlinks across OSes)
+function isDirectCliInvocation(): boolean {
+  if (typeof process === 'undefined' || !process.argv[1]) return false;
+  const arg = process.argv[1];
+  if (arg.endsWith('index.js') || arg.endsWith('thumblab') || arg.endsWith('thumblab.cmd')) {
+    return true;
+  }
+  try {
+    return fs.realpathSync(arg) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
 
-if (isMain) {
+if (isDirectCliInvocation()) {
   const args = process.argv.slice(2);
   if (args[0] === 'mcp') {
     startMcpStdioServer();

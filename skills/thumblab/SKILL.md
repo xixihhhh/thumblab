@@ -20,17 +20,17 @@ Use **ThumbLab** whenever a creator, marketer, or developer wants to audit, comp
 
 ```bash
 # Audit local PNG/JPEG cover with deterministic JSON output
-npx thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json
 
 # Enforce CI quality gates (non-zero exit on low CTR score or safe-zone collision)
-npx thumblab audit cover.png --platform youtube,tiktok --min-score 80 --fail-on-occlusion
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab audit cover.png --platform youtube,tiktok --min-score 80 --fail-on-occlusion
 
 # Render visual safe-zone overlay diagnostics (PNG or SVG)
-npx thumblab render cover.png --platform youtube --out yt-safezone.png
-npx thumblab render cover.png --platform wechat --out wechat-safezone.svg
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab render cover.png --platform youtube --out yt-safezone.png
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab render cover.png --platform wechat --out wechat-safezone.svg
 ```
 
-## MCP Tools (`npx thumblab mcp`)
+## MCP Tools (`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab mcp`)
 
 1. **`audit_thumbnail`**: Pass `imagePath` (or `imageBase64` / `sample`), optional `platforms[]`, `title`, and `theme` (`dark` | `light`) to receive composite CTR grade (`S/A/B/C/D`), exact per-zone occlusion `%`, 120px squint metrics, WCAG 2.1 contrast, border-melt warnings, and fix actions.
 2. **`render_safezone_report`**: Pass `imagePath` (or `sample`), `platform`, `format` (`svg` | `png` | `markdown`), and optional `outputPath` to export a visual safe-zone collision report.

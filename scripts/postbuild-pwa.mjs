@@ -111,7 +111,7 @@ const precacheList = [
   ...builtAssets,
 ];
 
-const swSource = `const CACHE_NAME = 'thumblab-v0.1.0';
+const swSource = `const CACHE_NAME = 'thumblab-v0.2.0';
 const PRECACHE_URLS = ${JSON.stringify(precacheList, null, 2)};
 
 self.addEventListener('install', (event) => {
@@ -185,8 +185,10 @@ fs.writeFileSync(
 - 6-Platform Real Feed & Safe-Zone Simulator: YouTube (16:9), Bilibili (16:10), Xiaohongshu (3:4), Douyin (3:4), TikTok/Reels/Shorts (9:16), WeChat Official Account (2.35:1 + 1:1).
 - Deterministic CTR Visual Auditor: Safe-zone occlusion %, 120px mobile squint-test legibility, WCAG 2.1 contrast, Dark/Light feed border-melt detection, composite S/A/B/C/D grade.
 - Built-in Multi-Ratio Cover Composer with local video sharpness-peak frame extraction and 1-click 16:9 + 3:4 + 9:16 PNG export.
-- CLI: \`npx thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json\`
-- Stdio MCP Server: \`thumblab mcp\` exposing \`audit_thumbnail\` and \`render_safezone_report\`.
+- 1-Click Shareable Mobile/Desktop Safe-Zone Report PNG Export (\`Export Audit Card PNG\`) + touch-friendly 6-platform swipeable mobile rail (\`390×844\`).
+- Interactive Live Zero-Upload Privacy Audit Popover (\`PerformanceObserver\`: \`Uploaded Bytes: 0 B · External Requests: 0\`) + automatic browser language detection.
+- CLI: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json\`
+- Stdio MCP Server: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab mcp\` exposing \`audit_thumbnail\` and \`render_safezone_report\`.
 `,
   'utf8'
 );

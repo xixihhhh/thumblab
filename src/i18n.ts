@@ -70,12 +70,26 @@ export interface CopyDict {
   titleFitsOk: string;
   copyCmd: string;
   copied: string;
+  exportAuditCard: string;
+  exportedAuditCard: string;
+  privacyShortBadge: string;
+  privacyPopoverTitle: string;
+  privacyUploadedBytes: string;
+  privacyExternalReqs: string;
+  privacyObserverLabel: string;
+  privacyObserverLive: string;
+  privacyLocalLoads: string;
+  privacyAirplaneTip: string;
+  mobileNavFeed: string;
+  mobileNavXray: string;
+  mobileNavStudio: string;
+  mobileNavReport: string;
 }
 
 export const COPY: Record<Lang, CopyDict> = {
   en: {
     brandSub: 'Cover Darkroom',
-    offlineBadge: 'v0.1.0 · 100% LOCAL',
+    offlineBadge: 'v0.2.0 · 100% LOCAL',
     tabFeed: 'Feed Simulator',
     tabAudit: 'Safe-Zone & Squint',
     tabComposer: 'Cover Composer',
@@ -144,10 +158,25 @@ export const COPY: Record<Lang, CopyDict> = {
     titleFitsOk: 'Fits cleanly',
     copyCmd: 'Copy',
     copied: 'Copied',
+    exportAuditCard: 'Export Audit Card PNG',
+    exportedAuditCard: 'Audit Card PNG Saved',
+    privacyShortBadge: '0 B Local',
+    privacyPopoverTitle: 'Live Zero-Upload Privacy Audit',
+    privacyUploadedBytes: 'Uploaded Bytes:',
+    privacyExternalReqs: 'External Requests:',
+    privacyObserverLabel: 'Monitor',
+    privacyObserverLive: 'PerformanceObserver Live',
+    privacyLocalLoads: 'Same-Origin Local Loads',
+    privacyAirplaneTip:
+      'Verification tip: Turn on Airplane Mode or disconnect Wi-Fi before uploading thumbnails or videos — 6-platform safe-zone checks, squint test & PNG export still run 100% locally.',
+    mobileNavFeed: 'Feed',
+    mobileNavXray: 'X-Ray',
+    mobileNavStudio: 'Studio',
+    mobileNavReport: 'Audit',
   },
   zh: {
     brandSub: '封测实验室',
-    offlineBadge: 'v0.1.0 · 纯本地离线',
+    offlineBadge: 'v0.2.0 · 纯本地离线',
     tabFeed: '真实信息流模拟',
     tabAudit: '遮挡与眯眼体检',
     tabComposer: '多比例封面合成',
@@ -216,5 +245,20 @@ export const COPY: Record<Lang, CopyDict> = {
     titleFitsOk: '完整展示无截断',
     copyCmd: '复制',
     copied: '已复制',
+    exportAuditCard: '导出体检报告图 PNG',
+    exportedAuditCard: '已保存报告卡片 PNG',
+    privacyShortBadge: '0 B 零上传',
+    privacyPopoverTitle: '实时零上传隐私审计',
+    privacyUploadedBytes: '已上传字节:',
+    privacyExternalReqs: '外部请求:',
+    privacyObserverLabel: '审计引擎',
+    privacyObserverLive: 'PerformanceObserver 实时监测',
+    privacyLocalLoads: '同源本地资源',
+    privacyAirplaneTip:
+      '验证小贴士：上传封面图片或本地视频前可先断开 Wi-Fi 或开启飞行模式，六大平台安全区检测、眯眼测试与报告图导出照常 100% 离线运行。',
+    mobileNavFeed: '信息流',
+    mobileNavXray: '遮挡',
+    mobileNavStudio: '合成',
+    mobileNavReport: '体检',
   },
 };
