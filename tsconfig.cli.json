@@ -17,7 +17,8 @@
   },
   "include": [
     "src/engine/**/*",
-    "src/cli/**/*"
+    "src/cli/**/*",
+    "src/types/**/*"
   ],
   "exclude": [
     "src/engine/composer.ts",

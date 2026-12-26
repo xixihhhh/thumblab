@@ -157,7 +157,7 @@ export const Composer: React.FC<ComposerProps> = ({
             <input
               ref={videoInputRef}
               type="file"
-              accept="video/*,image/*"
+              accept="video/*,image/*,.heic,.heif"
               style={{ display: 'none' }}
               onChange={(e) => {
                 const f = e.target.files?.[0];

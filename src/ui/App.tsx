@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Check,
+  Copy,
   Download,
   Grid2x2,
   Moon,
@@ -7,6 +9,7 @@ import {
   SlidersHorizontal,
   Sun,
   Upload,
+  X,
 } from 'lucide-react';
 import { auditThumbnail } from '../engine/auditor';
 import {
@@ -15,8 +18,15 @@ import {
   renderComposedCover,
   renderStudioDemoToCanvas,
 } from '../engine/composer';
+import { decodeHeicBuffer, getHeicFallbackTip, isHeicFile } from '../engine/heic';
 import { isPlatformId } from '../engine/platforms';
-import { detectInitialLang, THUMBLAB_NPX_BASE } from '../engine/privacy-audit';
+import {
+  detectInitialLang,
+  extractPastedImageFile,
+  isEditableTarget,
+  isInAppWebView,
+  THUMBLAB_NPX_BASE,
+} from '../engine/privacy-audit';
 import { PEER_FEED_CARDS, type SamplePresetId } from '../engine/samples';
 import type {
   AutoFixAction,
@@ -41,6 +51,43 @@ type ModeTab = 'feed' | 'audit' | 'composer';
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+interface LaunchQueueConsumerParams {
+  files?: Array<{ getFile: () => Promise<File> }>;
+}
+
+interface WindowWithLaunchQueue extends Window {
+  launchQueue?: {
+    setConsumer: (consumer: (params: LaunchQueueConsumerParams) => void | Promise<void>) => void;
+  };
+}
+
+function copyTextWithFallback(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    return navigator.clipboard
+      .writeText(text)
+      .then(() => true)
+      .catch(() => fallbackCopyText(text));
+  }
+  return Promise.resolve(fallbackCopyText(text));
+}
+
+function fallbackCopyText(text: string): boolean {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 function getInitialQueryParams() {
@@ -124,9 +171,32 @@ export const App: React.FC = () => {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [mobilePane, setMobilePane] = useState<'stage' | 'inspector'>('stage');
+  const [webviewBannerVisible, setWebviewBannerVisible] = useState<boolean>(() =>
+    isInAppWebView(
+      typeof navigator !== 'undefined' ? navigator.userAgent : '',
+      window.location.search,
+    ),
+  );
+  const [webviewCopied, setWebviewCopied] = useState(false);
+  const [toast, setToast] = useState<{ text: string; tone: 'ok' | 'warn' | 'info' } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadHandlerRef = useRef<(file: File, source?: 'upload' | 'paste' | 'launch') => Promise<void>>(
+    async () => {},
+  );
   const t = COPY[lang];
+
+  const showToast = (text: string, tone: 'ok' | 'warn' | 'info' = 'ok', durationMs = 2800) => {
+    setToast({ text, tone });
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, durationMs);
+  };
 
   // Sync theme attribute on documentElement
   useEffect(() => {
@@ -141,6 +211,36 @@ export const App: React.FC = () => {
     };
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  // Global Ctrl+V / Cmd+V clipboard image paste (ignores <input>/<textarea>/<select> focus)
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      if (isEditableTarget(e.target)) return;
+      const pasted = extractPastedImageFile(e.clipboardData);
+      if (!pasted) return;
+      e.preventDefault();
+      void uploadHandlerRef.current(pasted, 'paste');
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, []);
+
+  // PWA Launch Handler API (Open image / HEIC directly into ThumbLab from OS)
+  useEffect(() => {
+    const winWithLaunch = window as WindowWithLaunchQueue;
+    winWithLaunch.launchQueue?.setConsumer(async (launchParams) => {
+      const firstHandle = launchParams?.files?.[0];
+      if (!firstHandle || typeof firstHandle.getFile !== 'function') return;
+      try {
+        const file = await firstHandle.getFile();
+        if (file) {
+          await uploadHandlerRef.current(file, 'launch');
+        }
+      } catch {
+        // ignore unreadable launch handle
+      }
+    });
   }, []);
 
   // Re-run deterministic 6-platform CTR audit whenever cover or title changes
@@ -184,11 +284,51 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleUploadFile = (file: File) => {
+  const handleUploadFile = async (
+    file: File,
+    source: 'upload' | 'paste' | 'launch' = 'upload',
+  ) => {
     if (file.type.startsWith('video/')) {
       setTab('composer');
       return;
     }
+
+    // Detect iPhone .HEIC/.HEIF by extension, MIME, or ISO-BMFF ftyp header bytes
+    let headerBytes: Uint8Array | undefined;
+    try {
+      headerBytes = new Uint8Array(await file.slice(0, 64).arrayBuffer());
+    } catch {
+      headerBytes = undefined;
+    }
+
+    if (isHeicFile(file, headerBytes)) {
+      showToast(t.heicDecodingToast, 'info', 8000);
+      try {
+        const rawBuf = await file.arrayBuffer();
+        const decoded = await decodeHeicBuffer(rawBuf, { maxLongEdge: 1280 });
+        const c = document.createElement('canvas');
+        c.width = decoded.image.width;
+        c.height = decoded.image.height;
+        const ctx = c.getContext('2d');
+        if (ctx) {
+          const imgData = new ImageData(
+            new Uint8ClampedArray(decoded.image.data),
+            decoded.image.width,
+            decoded.image.height,
+          );
+          ctx.putImageData(imgData, 0, 0);
+          setCoverRgba(decoded.image);
+          setCoverUrl(c.toDataURL('image/png'));
+          setSourceMedia(c);
+          setActiveSample('custom');
+          showToast(source === 'paste' ? t.pasteSuccessToast : t.heicDecodedToast, 'ok', 2800);
+        }
+      } catch {
+        showToast(getHeicFallbackTip(lang, file.name), 'warn', 6500);
+      }
+      return;
+    }
+
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
@@ -204,11 +344,19 @@ export const App: React.FC = () => {
         setCoverUrl(c.toDataURL('image/png'));
         setSourceMedia(img);
         setActiveSample('custom');
+        if (source === 'paste') {
+          showToast(t.pasteSuccessToast, 'ok', 2600);
+        }
       }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
       URL.revokeObjectURL(url);
     };
     img.src = url;
   };
+
+  uploadHandlerRef.current = handleUploadFile;
 
   const handleApplyFix = (action: AutoFixAction) => {
     // If on the cluttered "Before" demo, applying a major safe-zone fix transitions cleanly into the verified fixed studio cover!
@@ -267,8 +415,48 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleCopyWebviewLink = () => {
+    void copyTextWithFallback(window.location.href).then(() => {
+      setWebviewCopied(true);
+      window.setTimeout(() => setWebviewCopied(false), 1800);
+    });
+  };
+
   return (
     <div className="app-shell">
+      {/* In-App WebView Guard Banner (WeChat / XHS / QQ / Weibo / Lark / ?webview=1) */}
+      {webviewBannerVisible && (
+        <div
+          id="webview-guard-banner"
+          className="webview-guard-banner"
+          role="region"
+          aria-label="In-app browser notice"
+        >
+          <div className="webview-guard-copy">
+            <span className="webview-guard-dot" aria-hidden="true" />
+            <span>{t.webviewGuardText}</span>
+          </div>
+          <div className="webview-guard-actions">
+            <button
+              type="button"
+              className="btn-primary webview-copy-btn"
+              onClick={handleCopyWebviewLink}
+            >
+              {webviewCopied ? <Check size={12} /> : <Copy size={12} />}
+              <span>{webviewCopied ? t.webviewCopiedLink : t.webviewCopyLink}</span>
+            </button>
+            <button
+              type="button"
+              className="btn-outline webview-dismiss-btn"
+              onClick={() => setWebviewBannerVisible(false)}
+              aria-label={t.webviewDismiss}
+            >
+              <X size={13} />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Precision Top Bar */}
       <header className="topbar">
         <div className="brand">
@@ -343,11 +531,12 @@ export const App: React.FC = () => {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*,video/*"
+            accept="image/*,video/*,.heic,.heif"
             style={{ display: 'none' }}
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) handleUploadFile(f);
+              if (f) void handleUploadFile(f, 'upload');
+              e.target.value = '';
             }}
           />
 
@@ -411,7 +600,9 @@ export const App: React.FC = () => {
               state={composerState}
               onChangeState={(patch) => setComposerState((prev) => ({ ...prev, ...patch }))}
               sourceMedia={sourceMedia}
-              onUploadFile={handleUploadFile}
+              onUploadFile={(f) => {
+                void handleUploadFile(f, 'upload');
+              }}
               onApplyComposed={(rgba, url) => {
                 setCoverRgba(rgba);
                 setCoverUrl(url);
@@ -492,6 +683,24 @@ export const App: React.FC = () => {
           <span>{t.mobileNavReport}</span>
         </button>
       </nav>
+
+      {toast && (
+        <div
+          className={`studio-toast tone-${toast.tone}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span>{toast.text}</span>
+          <button
+            type="button"
+            className="studio-toast-close"
+            onClick={() => setToast(null)}
+            aria-label={t.webviewDismiss}
+          >
+            <X size={12} />
+          </button>
+        </div>
+      )}
 
       {/* Offline Install / CLI Modal */}
       {showInstallModal && (

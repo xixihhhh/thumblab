@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>404 · ThumbLab — Offline Thumbnail Simulator &amp; CTR Auditor</title>
+    <meta name="theme-color" content="#09090B" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #09090b;
+        --surface: #111113;
+        --hairline: #222226;
+        --hairline-strong: #323238;
+        --ink: #fafafa;
+        --ink-secondary: #a1a1aa;
+        --vermilion: #ef4444;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        display: grid;
+        place-items: center;
+        padding: max(24px, env(safe-area-inset-top, 24px)) 20px max(24px, env(safe-area-inset-bottom, 24px));
+      }
+      .card {
+        width: min(460px, 100%);
+        padding: 28px;
+        border-radius: 8px;
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 4px;
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        background: rgba(239, 68, 68, 0.14);
+        color: var(--vermilion);
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--ink-secondary);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 0 14px;
+        border-radius: 5px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--hairline-strong);
+        color: var(--ink);
+        background: #18181b;
+      }
+      .btn-primary {
+        background: #fafafa;
+        border-color: #fafafa;
+        color: #09090b;
+      }
+      .btn:hover { opacity: 0.92; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="head">
+        <div class="brand">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="4" fill="#09090B" stroke="#FAFAFA" stroke-width="1.6"/>
+            <path d="M6.5 10V6.5H10M18 6.5H21.5V10M6.5 18V21.5H10" stroke="#A1A1AA" stroke-width="1.4" stroke-linecap="square"/>
+            <rect x="9.5" y="10.2" width="9" height="7.4" fill="#FAFAFA"/>
+            <circle cx="20.2" cy="20.2" r="2.7" fill="#EF4444"/>
+          </svg>
+          <span>ThumbLab · 封测实验室</span>
+        </div>
+        <span class="code">HTTP 404</span>
+      </div>
+      <h1>Frame route not found / 页面不存在</h1>
+      <p>
+        This URL does not exist inside ThumbLab. Return to the offline 6-platform CTR cover darkroom — 100% local in browser RAM with zero cloud uploads.
+      </p>
+      <p>
+        当前路径不存在。请返回 ThumbLab 封测实验室继续离线多平台封面安全区与点击率体检。
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/thumblab/">Return to ThumbLab · 返回封测实验室</a>
+        <a class="btn" href="https://github.com/xixihhhh/thumblab">GitHub Repo</a>
+      </div>
+    </main>
+  </body>
+</html>

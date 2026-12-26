@@ -90,10 +90,102 @@ button {
   background: var(--bg-canvas);
 }
 
+/* In-App WebView Guard Banner (WeChat / XHS / QQ / Weibo / Lark / ?webview=1) */
+.webview-guard-banner {
+  width: 100%;
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) 8px max(18px, env(safe-area-inset-left, 0px));
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--signal-amber);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 40;
+}
+
+.webview-guard-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-primary);
+}
+
+.webview-guard-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal-amber);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.55);
+  flex-shrink: 0;
+}
+
+.webview-guard-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.webview-copy-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11.5px;
+}
+
+.webview-dismiss-btn {
+  height: 28px;
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* Studio Toast Pill (Clipboard Paste & Local HEIC Status) */
+.studio-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 95;
+  max-width: min(440px, calc(100vw - 24px));
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  color: var(--ink-primary);
+  font-size: 12px;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.studio-toast.tone-ok {
+  border-color: var(--signal-emerald);
+}
+
+.studio-toast.tone-warn {
+  border-color: var(--signal-amber);
+}
+
+.studio-toast-close {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid var(--hairline);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 /* Precision Top Bar */
 .topbar {
   height: 54px;
-  padding: 0 18px;
+  padding: 0 max(18px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1293,10 +1385,38 @@ button {
     overflow-x: hidden;
   }
 
+  .webview-guard-banner {
+    padding: max(8px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .webview-guard-copy {
+    flex: 1 1 220px;
+    font-size: 11.5px;
+  }
+
+  .webview-guard-actions {
+    margin-left: auto;
+  }
+
+  .webview-copy-btn,
+  .webview-dismiss-btn {
+    min-height: 32px;
+    height: 32px;
+  }
+
+  .studio-toast {
+    left: 12px;
+    right: 12px;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+  }
+
   .topbar {
     height: auto;
     min-height: 52px;
-    padding: 8px 10px;
+    padding: 8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
     gap: 8px;
     flex-wrap: nowrap;
   }

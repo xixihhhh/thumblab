@@ -6,3 +6,4 @@ export * from './samples.js';
 export * from './report-svg.js';
 export * from './privacy-audit.js';
 export * from './audit-card.js';
+export * from './heic.js';

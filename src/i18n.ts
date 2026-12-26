@@ -84,6 +84,13 @@ export interface CopyDict {
   mobileNavXray: string;
   mobileNavStudio: string;
   mobileNavReport: string;
+  webviewGuardText: string;
+  webviewCopyLink: string;
+  webviewCopiedLink: string;
+  webviewDismiss: string;
+  pasteSuccessToast: string;
+  heicDecodingToast: string;
+  heicDecodedToast: string;
 }
 
 export const COPY: Record<Lang, CopyDict> = {
@@ -128,7 +135,7 @@ export const COPY: Record<Lang, CopyDict> = {
     matrixHeading: 'All 6 Platforms Matrix',
     edgeHeatmap: 'Edge Map',
     squintBlurView: '120px Squint',
-    composerUploadHint: 'Drop PNG/JPG or local MP4/WebM video (auto-picks sharpest frame)',
+    composerUploadHint: 'Drop or Ctrl+V/⌘V PNG/JPG/HEIC or local MP4/WebM video (auto-picks sharpest frame)',
     composerDragHint: 'Drag canvas to frame subject',
     composerVideoScanning: 'Scanning video frames for peak sharpness...',
     composerBestFrame: 'Peak Sharpness Pick',
@@ -173,6 +180,14 @@ export const COPY: Record<Lang, CopyDict> = {
     mobileNavXray: 'X-Ray',
     mobileNavStudio: 'Studio',
     mobileNavReport: 'Audit',
+    webviewGuardText:
+      'In-app browser detected — open in Safari / Chrome for offline install & full PNG exports.',
+    webviewCopyLink: 'Copy Link',
+    webviewCopiedLink: 'Link Copied',
+    webviewDismiss: 'Dismiss',
+    pasteSuccessToast: 'Pasted cover from clipboard — 6-platform CTR audit updated',
+    heicDecodingToast: 'Decoding local iPhone HEIC cover in browser RAM…',
+    heicDecodedToast: 'Decoded local HEIC cover — 6-platform CTR audit ready',
   },
   zh: {
     brandSub: '封测实验室',
@@ -215,7 +230,7 @@ export const COPY: Record<Lang, CopyDict> = {
     matrixHeading: '六大平台全景评分矩阵',
     edgeHeatmap: '边缘热力图',
     squintBlurView: '120px 眯眼图',
-    composerUploadHint: '拖入 PNG/JPG 或本地视频（自动计算拉普拉斯清晰度峰值抽帧）',
+    composerUploadHint: '拖入或 Ctrl+V/⌘V 粘贴 PNG/JPG/HEIC 图片或本地视频（自动计算拉普拉斯清晰度峰值抽帧）',
     composerDragHint: '拖动画面微调主体构图',
     composerVideoScanning: '正在扫描视频关键帧并挑选最清晰画面...',
     composerBestFrame: '清晰度峰值帧',
@@ -260,5 +275,13 @@ export const COPY: Record<Lang, CopyDict> = {
     mobileNavXray: '遮挡',
     mobileNavStudio: '合成',
     mobileNavReport: '体检',
+    webviewGuardText:
+      '当前处于应用内浏览器，建议点击右上角「在默认浏览器打开」以启用离线安装与完整 PNG 报告导出。',
+    webviewCopyLink: '复制链接',
+    webviewCopiedLink: '已复制链接',
+    webviewDismiss: '关闭',
+    pasteSuccessToast: '已粘贴剪贴板封面 — 6 平台 CTR 体检已实时更新',
+    heicDecodingToast: '正在本地内存解码 iPhone HEIC 封面…',
+    heicDecodedToast: '本地 HEIC 封面解码完成 — 6 平台体检已就绪',
   },
 };

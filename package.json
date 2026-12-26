@@ -52,7 +52,7 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.cli.json --noEmit",
     "build:cli": "tsc -p tsconfig.cli.json && node -e \"import('fs').then(fs=>{const p='dist/cli/index.js';if(fs.existsSync(p))fs.chmodSync(p,0o755);})\"",
-    "build:web": "node -e \"import('fs').then(fs=>{const d='docs/assets';if(fs.existsSync(d))for(const f of fs.readdirSync(d))if(/^index-.*\\.(js|css)$/.test(f))fs.unlinkSync(d+'/'+f);})\" && vite build && node scripts/postbuild-pwa.mjs",
+    "build:web": "node -e \"import('fs').then(fs=>{const d='docs/assets';if(fs.existsSync(d))for(const f of fs.readdirSync(d))if(/\\.(js|css|mjs|wasm)$/.test(f))fs.unlinkSync(d+'/'+f);})\" && vite build && node scripts/postbuild-pwa.mjs",
     "build": "npm run build:cli && npm run build:web",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -68,11 +68,12 @@
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "libheif-js": "^1.23.7",
     "lucide-react": "^0.475.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "typescript": "^5.7.3",
     "vite": "^6.0.7",
-    "vitest": "^3.0.4"
+    "vitest": "^5.1.2"
   }
 }

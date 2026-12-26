@@ -1,42 +1,82 @@
-const CACHE_NAME = 'thumblab-v0.2.0';
+const CACHE_NAME = 'thumblab-v0.2.1';
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
-  "./assets/index-P1regW6a.js",
-  "./assets/index-cmWSNb8I.css"
+  "./assets/index-CAibemWl.css",
+  "./assets/index-vaOV9TIb.js"
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting()),
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Navigation requests ONLY may fall back to cached app shell (./index.html)
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
         .then((resp) => {
-          if (resp && resp.status === 200 && resp.type === 'basic') {
+          if (resp && resp.ok && resp.type === 'basic') {
             const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
           }
           return resp;
         })
-        .catch(() => caches.match('./index.html'));
-    })
+        .catch(() =>
+          caches.match('./index.html').then(
+            (cached) =>
+              cached ||
+              new Response('Offline — ThumbLab cached shell unavailable.', {
+                status: 503,
+                statusText: 'Service Unavailable',
+                headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+              }),
+          ),
+        ),
+    );
+    return;
+  }
+
+  // Non-navigation assets: cache-first, NEVER fall back to index.html (return clean 503 offline)
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request)
+        .then((resp) => {
+          if (resp && resp.status === 200 && resp.type === 'basic') {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return resp;
+        })
+        .catch(
+          () =>
+            new Response('Offline asset unavailable', {
+              status: 503,
+              statusText: 'Service Unavailable',
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            }),
+        );
+    }),
   );
 });

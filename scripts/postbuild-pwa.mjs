@@ -71,7 +71,7 @@ function writeViewfinderIcon(size, outPath) {
 writeViewfinderIcon(192, path.join(docsDir, 'icon-192.png'));
 writeViewfinderIcon(512, path.join(docsDir, 'icon-512.png'));
 
-// 2. manifest.webmanifest
+// 2. manifest.webmanifest with PWA file_handlers for images + iPhone HEIC/HEIF
 const manifest = {
   name: 'ThumbLab — Offline Thumbnail Simulator & CTR Auditor',
   short_name: 'ThumbLab',
@@ -86,21 +86,50 @@ const manifest = {
     { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
     { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
   ],
+  file_handlers: [
+    {
+      action: './',
+      accept: {
+        'image/*': ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.avif', '.heic', '.heif'],
+        'image/heic': ['.heic'],
+        'image/heif': ['.heif'],
+      },
+    },
+  ],
 };
 fs.writeFileSync(
   path.join(docsDir, 'manifest.webmanifest'),
   `${JSON.stringify(manifest, null, 2)}\n`,
-  'utf8'
+  'utf8',
 );
 
-// 3. Cache-first Service Worker (sw.js) pre-caching all built assets
+// 3. Cache-first Service Worker (sw.js) pre-caching all entry JS/CSS assets from docs/index.html
+//    (keeps lazy-loaded libheif-bundle chunk out of initial precache so first load has zero bloat;
+//     runtime fetch handler caches libheif-bundle automatically on first HEIC decode!)
+const indexHtmlPath = path.join(docsDir, 'index.html');
+const indexHtml = fs.existsSync(indexHtmlPath) ? fs.readFileSync(indexHtmlPath, 'utf8') : '';
+
+const entryAssetSet = new Set();
+const refRegex = /(?:src|href)=["'](\.?\/?assets\/[^"']+\.(?:js|css))["']/g;
+for (const match of indexHtml.matchAll(refRegex)) {
+  const raw = match[1];
+  const normalized = raw.startsWith('./')
+    ? raw
+    : raw.startsWith('/')
+      ? `.${raw}`
+      : `./${raw}`;
+  entryAssetSet.add(normalized);
+}
+
+// Fallback scan if index.html had no matches
 const assetsDir = path.join(docsDir, 'assets');
-const builtAssets = fs.existsSync(assetsDir)
-  ? fs
-      .readdirSync(assetsDir)
-      .filter((f) => f.endsWith('.js') || f.endsWith('.css'))
-      .map((f) => `./assets/${f}`)
-  : [];
+if (entryAssetSet.size === 0 && fs.existsSync(assetsDir)) {
+  for (const f of fs.readdirSync(assetsDir).sort()) {
+    if (/^index-.*\.(js|css)$/.test(f)) {
+      entryAssetSet.add(`./assets/${f}`);
+    }
+  }
+}
 
 const precacheList = [
   './',
@@ -108,41 +137,81 @@ const precacheList = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  ...builtAssets,
+  ...Array.from(entryAssetSet).sort(),
 ];
 
-const swSource = `const CACHE_NAME = 'thumblab-v0.2.0';
+const swSource = `const CACHE_NAME = 'thumblab-v0.2.1';
 const PRECACHE_URLS = ${JSON.stringify(precacheList, null, 2)};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting()),
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Navigation requests ONLY may fall back to cached app shell (./index.html)
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
         .then((resp) => {
-          if (resp && resp.status === 200 && resp.type === 'basic') {
+          if (resp && resp.ok && resp.type === 'basic') {
             const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
           }
           return resp;
         })
-        .catch(() => caches.match('./index.html'));
-    })
+        .catch(() =>
+          caches.match('./index.html').then(
+            (cached) =>
+              cached ||
+              new Response('Offline — ThumbLab cached shell unavailable.', {
+                status: 503,
+                statusText: 'Service Unavailable',
+                headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+              }),
+          ),
+        ),
+    );
+    return;
+  }
+
+  // Non-navigation assets: cache-first, NEVER fall back to index.html (return clean 503 offline)
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request)
+        .then((resp) => {
+          if (resp && resp.status === 200 && resp.type === 'basic') {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return resp;
+        })
+        .catch(
+          () =>
+            new Response('Offline asset unavailable', {
+              status: 503,
+              statusText: 'Service Unavailable',
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            }),
+        );
+    }),
   );
 });
 `;
@@ -152,7 +221,7 @@ fs.writeFileSync(path.join(docsDir, 'sw.js'), swSource, 'utf8');
 fs.writeFileSync(
   path.join(docsDir, 'robots.txt'),
   `User-agent: *\nAllow: /\nSitemap: https://xixihhhh.github.io/thumblab/sitemap.xml\n`,
-  'utf8'
+  'utf8',
 );
 
 fs.writeFileSync(
@@ -166,7 +235,7 @@ fs.writeFileSync(
   </url>
 </urlset>
 `,
-  'utf8'
+  'utf8',
 );
 
 fs.writeFileSync(
@@ -184,14 +253,19 @@ fs.writeFileSync(
 ## Capabilities
 - 6-Platform Real Feed & Safe-Zone Simulator: YouTube (16:9), Bilibili (16:10), Xiaohongshu (3:4), Douyin (3:4), TikTok/Reels/Shorts (9:16), WeChat Official Account (2.35:1 + 1:1).
 - Deterministic CTR Visual Auditor: Safe-zone occlusion %, 120px mobile squint-test legibility, WCAG 2.1 contrast, Dark/Light feed border-melt detection, composite S/A/B/C/D grade.
+- Instant Global Ctrl+V / Cmd+V Clipboard Image Paste & Pure-Local Lazy-Loaded iPhone .HEIC/.HEIF Decoding (zero external CDN, zero cloud upload).
 - Built-in Multi-Ratio Cover Composer with local video sharpness-peak frame extraction and 1-click 16:9 + 3:4 + 9:16 PNG export.
 - 1-Click Shareable Mobile/Desktop Safe-Zone Report PNG Export (\`Export Audit Card PNG\`) + touch-friendly 6-platform swipeable mobile rail (\`390×844\`).
 - Interactive Live Zero-Upload Privacy Audit Popover (\`PerformanceObserver\`: \`Uploaded Bytes: 0 B · External Requests: 0\`) + automatic browser language detection.
 - CLI: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json\`
 - Stdio MCP Server: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab mcp\` exposing \`audit_thumbnail\` and \`render_safezone_report\`.
 `,
-  'utf8'
+  'utf8',
 );
 
 fs.writeFileSync(path.join(docsDir, '.nojekyll'), '', 'utf8');
-console.log('[postbuild-pwa] Generated icon-192.png, icon-512.png, manifest.webmanifest, sw.js, robots.txt, sitemap.xml, llms.txt');
+console.log(
+  '[postbuild-pwa] Generated icon-192.png, icon-512.png, manifest.webmanifest, sw.js (entry assets:',
+  Array.from(entryAssetSet).join(', '),
+  '), robots.txt, sitemap.xml, llms.txt',
+);
