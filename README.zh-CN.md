@@ -45,7 +45,13 @@
    - 支持拖入图片或本地视频（`MP4/WebM/MOV`），基于拉普拉斯方差自动挑选最不糊的清晰度峰值帧。
    - 拖动构图、暗房轮廓光、防融边细框、压角暗晕、背景景深虚化、5 套 2026 编辑部中英安全区标题预设、标注框与指示箭头，**一键打包导出 `16:9` + `3:4` + `9:16` PNG**。
 
-4. **一键导出可分享安全区体检报告图 PNG、实时零上传隐私审计与移动端 390px 体验**
+4. **封面 A/B/C 同屏对决模式 & 一键导出 `1200×675` 对决裁决卡 PNG**
+   - 拖入或 `Cmd+V` 粘贴 2–3 张候选封面（`A`、`B`、可选 `C`），支持单平台或六大平台同步打分排名，展示精确分差徽章（`领先 B +14 分`）、各维度单项胜出高亮（安全区 / 眯眼 / WCAG / 深色防融边）与 **WINNER 胜出徽章**，一键导出适合团队评审的 `1200×675` A/B 对决裁决图 PNG。
+
+5. **专业视觉模拟器：灰度明度（Rec.709）+ 色盲视觉检验**
+   - 在真实信息流与眯眼体检工作台内一键实时切换 **正常 / 灰度明度 / 绿色盲 (Deuteranopia) / 红色盲 (Protanopia) / 蓝色盲 (Tritanopia)**，采用严格线性 RGB Viénot/Brettel 矩阵。
+
+6. **一键导出可分享安全区体检报告图 PNG、实时零上传隐私审计与移动端 390px 体验**
    - 在体检面板一键点击 **「导出体检报告图 PNG」**，本地生成 `1200×675` 暗房质感报告卡片（含安全区遮挡框、CTR 评级、120px 眯眼/WCAG 指标与六大平台评分条）。
    - 点击顶栏 **「纯本地离线」** 徽章可实时打开 `PerformanceObserver` 零上传审计浮层（`Uploaded Bytes: 0 B · External Requests: 0`）与飞行模式验证指南。
    - 自动识别浏览器语言（`EN / 中文`），手机端支持横向滑选六大平台栏与底部单手切换，访问 [xixihhhh.github.io/thumblab/?lang=zh](https://xixihhhh.github.io/thumblab/?lang=zh) 即可离线秒开。
@@ -56,18 +62,22 @@
 
 ```bash
 # 多平台命令行体检
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin
+
+# A/B 或 A/B/C 候选封面同屏量化对决（支持单平台或六平台综合排名）
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab compare cover-a.png cover-b.png [cover-c.png] --platform all
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab compare --samples before,after --platform youtube --json
 
 # CI/自动化质检门禁（低于 80 分或安全区失败自动退出码 1）
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab audit cover.png --platform youtube,bilibili --min-score 80 --fail-on-occlusion --json
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab audit cover.png --platform youtube,bilibili --min-score 80 --fail-on-occlusion --json
 
 # 无需准备图片，直接体验内置反面教材 vs 优化范例
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab audit --sample before --platform youtube,bilibili
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab audit --sample after --platform all
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab audit --sample before --platform youtube,bilibili
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab audit --sample after --platform all
 
 # 导出可视化安全区遮挡透视图（PNG / SVG）
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab render cover.png --platform bilibili --out bili-safezone.png
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab render cover.png --platform wechat --out wechat-safezone.svg
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab render cover.png --platform bilibili --out bili-safezone.png
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab render cover.png --platform wechat --out wechat-safezone.svg
 ```
 
 ### 接入 AI Agent（Stdio MCP）
@@ -80,7 +90,7 @@ npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/t
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz",
+        "https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz",
         "thumblab",
         "mcp"
       ]
@@ -89,7 +99,7 @@ npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/t
 }
 ```
 
-提供两个标准 MCP 工具：`audit_thumbnail`（返回六大平台确定性 CTR 体检 JSON）与 `render_safezone_report`（生成安全区 SVG/PNG/Markdown 诊断报告）。
+提供三个标准 MCP 工具：`audit_thumbnail`（返回六大平台确定性 CTR 体检 JSON）、`compare_thumbnails`（A/B/C 多候选封面量化对决排名与维度分差）与 `render_safezone_report`（生成安全区 SVG/PNG/Markdown 诊断报告）。
 
 ---
 

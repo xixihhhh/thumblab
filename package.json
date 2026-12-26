@@ -1,6 +1,6 @@
 {
   "name": "thumblab",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "100% local-first offline multi-platform thumbnail & cover studio, real feed simulator, and deterministic CTR visual auditor for YouTube, Bilibili, Xiaohongshu, Douyin, TikTok/Reels, and WeChat.",
   "type": "module",
   "license": "MIT",

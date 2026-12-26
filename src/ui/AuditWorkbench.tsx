@@ -3,17 +3,21 @@ import { analyzeSquintLegibility } from '../engine/auditor';
 import { drawRgbaToCanvas } from '../engine/composer';
 import { computeSobelEdgeMap, cropCoverRgba } from '../engine/image-ops';
 import { ALL_PLATFORM_IDS, getPlatformSpec } from '../engine/platforms';
+import { simulateVisionRgba, VISION_MODE_META, type VisionMode } from '../engine/vision-sim';
 import type {
   PlatformAuditResult,
   PlatformId,
   RgbaImage,
 } from '../engine/types';
 import { COPY, type Lang } from '../i18n';
+import { VisionFilterBar } from './VisionFilterBar';
 
 interface AuditWorkbenchProps {
   lang: Lang;
   platform: PlatformId;
   onSelectPlatform: (p: PlatformId) => void;
+  visionMode: VisionMode;
+  onChangeVisionMode: (m: VisionMode) => void;
   coverRgba: RgbaImage;
   coverUrl: string;
   auditByPlatform: Record<PlatformId, PlatformAuditResult>;
@@ -23,6 +27,8 @@ export const AuditWorkbench: React.FC<AuditWorkbenchProps> = ({
   lang,
   platform,
   onSelectPlatform,
+  visionMode,
+  onChangeVisionMode,
   coverRgba,
   coverUrl,
   auditByPlatform,
@@ -30,21 +36,29 @@ export const AuditWorkbench: React.FC<AuditWorkbenchProps> = ({
   const t = COPY[lang];
   const [rightMode, setRightMode] = useState<'squint' | 'edges'>('squint');
   const squintCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const xrayCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const spec = getPlatformSpec(platform);
   const current = auditByPlatform[platform];
 
   useEffect(() => {
+    const cropped = cropCoverRgba(coverRgba, spec.aspectRatio, 360);
+    const simulatedCropped =
+      visionMode === 'normal' ? cropped : simulateVisionRgba(cropped, visionMode);
+
+    if (xrayCanvasRef.current) {
+      drawRgbaToCanvas(xrayCanvasRef.current, simulatedCropped);
+    }
+
     const canvas = squintCanvasRef.current;
     if (!canvas) return;
-    const cropped = cropCoverRgba(coverRgba, spec.aspectRatio, 320);
 
     if (rightMode === 'squint') {
-      const { squintImage } = analyzeSquintLegibility(cropped);
+      const { squintImage } = analyzeSquintLegibility(simulatedCropped);
       drawRgbaToCanvas(canvas, squintImage);
     } else {
-      const edges = computeSobelEdgeMap(cropped);
-      const heat = new Uint8ClampedArray(cropped.width * cropped.height * 4);
+      const edges = computeSobelEdgeMap(simulatedCropped);
+      const heat = new Uint8ClampedArray(simulatedCropped.width * simulatedCropped.height * 4);
       for (let i = 0; i < edges.length; i++) {
         const e = edges[i];
         const p = i * 4;
@@ -68,12 +82,18 @@ export const AuditWorkbench: React.FC<AuditWorkbenchProps> = ({
           heat[p + 3] = 255;
         }
       }
-      drawRgbaToCanvas(canvas, { width: cropped.width, height: cropped.height, data: heat });
+      drawRgbaToCanvas(canvas, {
+        width: simulatedCropped.width,
+        height: simulatedCropped.height,
+        data: heat,
+      });
     }
-  }, [coverRgba, spec.aspectRatio, rightMode]);
+  }, [coverRgba, spec.aspectRatio, rightMode, visionMode]);
 
   return (
     <>
+      <VisionFilterBar lang={lang} mode={visionMode} onChangeMode={onChangeVisionMode} />
+
       <div className="audit-split">
         {/* Safe-Zone X-Ray Canvas */}
         <div className="panel-card">
@@ -98,7 +118,15 @@ export const AuditWorkbench: React.FC<AuditWorkbenchProps> = ({
               border: '1px solid var(--hairline-strong)',
             }}
           >
-            <img src={coverUrl} alt="Safe-Zone X-Ray" className="thumb-media" />
+            {visionMode === 'normal' ? (
+              <img src={coverUrl} alt="Safe-Zone X-Ray" className="thumb-media" />
+            ) : (
+              <canvas
+                ref={xrayCanvasRef}
+                aria-label={`Safe-Zone X-Ray (${VISION_MODE_META[visionMode].labelEn})`}
+                className="thumb-media"
+              />
+            )}
             {spec.secondaryCrop && (
               <div
                 style={{
@@ -222,8 +250,8 @@ export const AuditWorkbench: React.FC<AuditWorkbenchProps> = ({
             />
             <span className="mono" style={{ fontSize: 10.5, color: 'var(--ink-muted)' }}>
               {rightMode === 'squint'
-                ? '120PX PHONE GLANCE (σ=1.85 GAUSSIAN)'
-                : 'SOBEL HIGH-CONTRAST EDGE COLLISION MAP'}
+                ? `120PX PHONE GLANCE (σ=1.85 GAUSSIAN${visionMode !== 'normal' ? ` · ${VISION_MODE_META[visionMode].shortEn.toUpperCase()}` : ''})`
+                : `SOBEL HIGH-CONTRAST EDGE MAP${visionMode !== 'normal' ? ` · ${VISION_MODE_META[visionMode].shortEn.toUpperCase()}` : ''}`}
             </span>
           </div>
 

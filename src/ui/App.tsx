@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  Columns2,
   Copy,
   Download,
   Grid2x2,
@@ -11,6 +12,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import type { ArenaSlotId } from '../engine/ab-arena';
 import { auditThumbnail } from '../engine/auditor';
 import {
   canvasToRgba,
@@ -28,6 +30,7 @@ import {
   THUMBLAB_NPX_BASE,
 } from '../engine/privacy-audit';
 import { PEER_FEED_CARDS, type SamplePresetId } from '../engine/samples';
+import { isVisionMode, type VisionMode } from '../engine/vision-sim';
 import type {
   AutoFixAction,
   ComposerState,
@@ -41,12 +44,13 @@ import { COPY, type Lang } from '../i18n';
 import { AuditWorkbench } from './AuditWorkbench';
 import { downloadAuditCardPng } from './audit-card-export';
 import { Composer } from './Composer';
+import { CoverArena, type ArenaSlotItem } from './CoverArena';
 import { FeedSimulator } from './FeedSimulator';
 import { InspectorRail } from './InspectorRail';
 import { ThumbLabLogo } from './Logo';
 import { PrivacyAuditPill } from './PrivacyAuditPill';
 
-type ModeTab = 'feed' | 'audit' | 'composer';
+type ModeTab = 'feed' | 'audit' | 'arena' | 'composer';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -94,7 +98,9 @@ function getInitialQueryParams() {
   const sp = new URLSearchParams(window.location.search);
   const tabRaw = sp.get('tab');
   const tab: ModeTab =
-    tabRaw === 'audit' || tabRaw === 'composer' || tabRaw === 'feed' ? tabRaw : 'feed';
+    tabRaw === 'audit' || tabRaw === 'arena' || tabRaw === 'composer' || tabRaw === 'feed'
+      ? tabRaw
+      : 'feed';
 
   const sampleRaw = sp.get('sample');
   const sample: SamplePresetId =
@@ -109,6 +115,9 @@ function getInitialQueryParams() {
 
   const themeRaw = sp.get('theme');
   const appTheme: FeedTheme = themeRaw === 'light' ? 'light' : 'dark';
+
+  const visionRaw = sp.get('vision') ?? 'normal';
+  const visionMode: VisionMode = isVisionMode(visionRaw) ? visionRaw : 'normal';
 
   const savedLang = (() => {
     try {
@@ -125,7 +134,7 @@ function getInitialQueryParams() {
 
   const overlay = sp.get('overlay') !== '0';
 
-  return { tab, sample, platform, appTheme, lang, overlay };
+  return { tab, sample, platform, appTheme, visionMode, lang, overlay };
 }
 
 function createSampleSnapshot(
@@ -149,6 +158,7 @@ export const App: React.FC = () => {
   const [feedTheme, setFeedTheme] = useState<FeedTheme>('dark');
   const [tab, setTab] = useState<ModeTab>(init.tab);
   const [platform, setPlatform] = useState<PlatformId>(init.platform);
+  const [visionMode, setVisionMode] = useState<VisionMode>(init.visionMode);
   const [showSafeZones, setShowSafeZones] = useState<boolean>(init.overlay);
   const [activeSample, setActiveSample] = useState<SamplePresetId | 'custom'>(init.sample);
 
@@ -156,6 +166,27 @@ export const App: React.FC = () => {
     () => createSampleSnapshot(init.sample, init.lang),
     [init.sample, init.lang]
   );
+
+  const [arenaScope, setArenaScope] = useState<PlatformId | 'all'>('all');
+  const [arenaActiveSlot, setArenaActiveSlot] = useState<ArenaSlotId>('A');
+  const [arenaSlots, setArenaSlots] = useState<ArenaSlotItem[]>(() => {
+    const snapA = createSampleSnapshot('before-cluttered', init.lang);
+    const snapB = createSampleSnapshot('after-fixed', init.lang);
+    return [
+      {
+        id: 'A',
+        label: init.lang === 'zh' ? '候选 A · 原版草稿' : 'Candidate A · Before',
+        rgba: snapA.rgba,
+        url: snapA.url,
+      },
+      {
+        id: 'B',
+        label: init.lang === 'zh' ? '候选 B · 优化版本' : 'Candidate B · After',
+        rgba: snapB.rgba,
+        url: snapB.url,
+      },
+    ];
+  });
 
   const [coverRgba, setCoverRgba] = useState<RgbaImage>(initialSnap.rgba);
   const [coverUrl, setCoverUrl] = useState<string>(initialSnap.url);
@@ -284,16 +315,9 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleUploadFile = async (
+  const decodeLocalImageFile = async (
     file: File,
-    source: 'upload' | 'paste' | 'launch' = 'upload',
-  ) => {
-    if (file.type.startsWith('video/')) {
-      setTab('composer');
-      return;
-    }
-
-    // Detect iPhone .HEIC/.HEIF by extension, MIME, or ISO-BMFF ftyp header bytes
+  ): Promise<{ rgba: RgbaImage; url: string; media: HTMLImageElement | HTMLCanvasElement; isHeic: boolean } | null> => {
     let headerBytes: Uint8Array | undefined;
     try {
       headerBytes = new Uint8Array(await file.slice(0, 64).arrayBuffer());
@@ -310,50 +334,135 @@ export const App: React.FC = () => {
         c.width = decoded.image.width;
         c.height = decoded.image.height;
         const ctx = c.getContext('2d');
-        if (ctx) {
-          const imgData = new ImageData(
-            new Uint8ClampedArray(decoded.image.data),
-            decoded.image.width,
-            decoded.image.height,
-          );
-          ctx.putImageData(imgData, 0, 0);
-          setCoverRgba(decoded.image);
-          setCoverUrl(c.toDataURL('image/png'));
-          setSourceMedia(c);
-          setActiveSample('custom');
-          showToast(source === 'paste' ? t.pasteSuccessToast : t.heicDecodedToast, 'ok', 2800);
-        }
+        if (!ctx) return null;
+        const imgData = new ImageData(
+          new Uint8ClampedArray(decoded.image.data),
+          decoded.image.width,
+          decoded.image.height,
+        );
+        ctx.putImageData(imgData, 0, 0);
+        return {
+          rgba: decoded.image,
+          url: c.toDataURL('image/png'),
+          media: c,
+          isHeic: true,
+        };
       } catch {
         showToast(getHeicFallbackTip(lang, file.name), 'warn', 6500);
+        return null;
       }
+    }
+
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        const maxDim = 1280;
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        c.width = Math.max(64, Math.round(img.naturalWidth * scale));
+        c.height = Math.max(64, Math.round(img.naturalHeight * scale));
+        const ctx = c.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          resolve({
+            rgba: canvasToRgba(c),
+            url: c.toDataURL('image/png'),
+            media: img,
+            isHeic: false,
+          });
+        } else {
+          resolve(null);
+        }
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      };
+      img.src = url;
+    });
+  };
+
+  const handleUploadToArenaSlot = async (
+    slotId: ArenaSlotId,
+    file: File,
+    source: 'upload' | 'paste' = 'upload',
+  ) => {
+    const decoded = await decodeLocalImageFile(file);
+    if (!decoded) return;
+    setArenaSlots((prev) =>
+      prev.map((slot) =>
+        slot.id === slotId
+          ? {
+              ...slot,
+              label: file.name || `Cover ${slotId}`,
+              rgba: decoded.rgba,
+              url: decoded.url,
+            }
+          : slot,
+      ),
+    );
+    showToast(
+      source === 'paste'
+        ? `${t.arenaPasteToast} ${slotId}`
+        : decoded.isHeic
+        ? t.heicDecodedToast
+        : `${slotId} ← ${file.name}`,
+      'ok',
+      2600,
+    );
+  };
+
+  const handleUploadFile = async (
+    file: File,
+    source: 'upload' | 'paste' | 'launch' = 'upload',
+  ) => {
+    if (tab === 'arena' && source === 'paste' && !file.type.startsWith('video/')) {
+      await handleUploadToArenaSlot(arenaActiveSlot, file, 'paste');
       return;
     }
 
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas');
-      const maxDim = 1280;
-      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
-      c.width = Math.max(64, Math.round(img.naturalWidth * scale));
-      c.height = Math.max(64, Math.round(img.naturalHeight * scale));
-      const ctx = c.getContext('2d');
-      if (ctx) {
-        ctx.drawImage(img, 0, 0, c.width, c.height);
-        setCoverRgba(canvasToRgba(c));
-        setCoverUrl(c.toDataURL('image/png'));
-        setSourceMedia(img);
-        setActiveSample('custom');
-        if (source === 'paste') {
-          showToast(t.pasteSuccessToast, 'ok', 2600);
-        }
-      }
-      URL.revokeObjectURL(url);
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-    };
-    img.src = url;
+    if (file.type.startsWith('video/')) {
+      setTab('composer');
+      return;
+    }
+
+    const decoded = await decodeLocalImageFile(file);
+    if (!decoded) return;
+
+    setCoverRgba(decoded.rgba);
+    setCoverUrl(decoded.url);
+    setSourceMedia(decoded.media);
+    setActiveSample('custom');
+
+    if (decoded.isHeic) {
+      showToast(source === 'paste' ? t.pasteSuccessToast : t.heicDecodedToast, 'ok', 2800);
+    } else if (source === 'paste') {
+      showToast(t.pasteSuccessToast, 'ok', 2600);
+    }
+  };
+
+  const handleAddArenaSlotC = () => {
+    setArenaSlots((prev) => {
+      if (prev.some((s) => s.id === 'C')) return prev;
+      const snapC = createSampleSnapshot('xhs-vertical', lang);
+      return [
+        ...prev,
+        {
+          id: 'C',
+          label: lang === 'zh' ? '候选 C · 3:4 竖版' : 'Candidate C · 3:4 Cover',
+          rgba: snapC.rgba,
+          url: snapC.url,
+        },
+      ];
+    });
+    setArenaActiveSlot('C');
+  };
+
+  const handleRemoveArenaSlotC = () => {
+    setArenaSlots((prev) => prev.filter((s) => s.id !== 'C'));
+    setArenaActiveSlot((prev) => (prev === 'C' ? 'B' : prev));
   };
 
   uploadHandlerRef.current = handleUploadFile;
@@ -486,6 +595,15 @@ export const App: React.FC = () => {
           </button>
           <button
             type="button"
+            data-tab="arena"
+            className={`mode-tab ${tab === 'arena' ? 'active' : ''}`}
+            onClick={() => setTab('arena')}
+          >
+            <Columns2 size={14} />
+            <span>{t.tabArena}</span>
+          </button>
+          <button
+            type="button"
             className={`mode-tab ${tab === 'composer' ? 'active' : ''}`}
             onClick={() => setTab('composer')}
           >
@@ -572,6 +690,8 @@ export const App: React.FC = () => {
               onToggleFeedTheme={() => setFeedTheme((p) => (p === 'dark' ? 'light' : 'dark'))}
               showSafeZones={showSafeZones}
               onToggleSafeZones={() => setShowSafeZones((v) => !v)}
+              visionMode={visionMode}
+              onChangeVisionMode={setVisionMode}
               coverUrl={coverUrl}
               title={title}
               onTitleChange={setTitle}
@@ -587,9 +707,37 @@ export const App: React.FC = () => {
               lang={lang}
               platform={platform}
               onSelectPlatform={setPlatform}
+              visionMode={visionMode}
+              onChangeVisionMode={setVisionMode}
               coverRgba={coverRgba}
               coverUrl={coverUrl}
               auditByPlatform={auditByPlatform}
+            />
+          )}
+
+          {tab === 'arena' && (
+            <CoverArena
+              lang={lang}
+              appTheme={appTheme}
+              feedTheme={feedTheme}
+              title={title}
+              platform={platform}
+              scope={arenaScope}
+              onChangeScope={setArenaScope}
+              slots={arenaSlots}
+              activeSlot={arenaActiveSlot}
+              onSelectActiveSlot={setArenaActiveSlot}
+              onUploadToSlot={(slotId, file) => {
+                void handleUploadToArenaSlot(slotId, file, 'upload');
+              }}
+              onAddSlotC={handleAddArenaSlotC}
+              onRemoveSlotC={handleRemoveArenaSlotC}
+              onPromoteSlot={(slot) => {
+                setCoverRgba(slot.rgba);
+                setCoverUrl(slot.url);
+                setActiveSample('custom');
+                setTab('feed');
+              }}
             />
           )}
 
@@ -648,6 +796,17 @@ export const App: React.FC = () => {
         >
           <ScanEye size={15} />
           <span>{t.mobileNavXray}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobilePane === 'stage' && tab === 'arena' ? 'active' : ''}`}
+          onClick={() => {
+            setTab('arena');
+            setMobilePane('stage');
+          }}
+        >
+          <Columns2 size={15} />
+          <span>{t.mobileNavArena}</span>
         </button>
         <button
           type="button"
@@ -729,6 +888,7 @@ export const App: React.FC = () => {
               }}
             >
 {`${THUMBLAB_NPX_BASE} audit cover.png --platform youtube,bilibili,xiaohongshu,douyin
+${THUMBLAB_NPX_BASE} compare cover-a.png cover-b.png --platform all
 ${THUMBLAB_NPX_BASE} mcp`}
             </pre>
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

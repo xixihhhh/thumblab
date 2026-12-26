@@ -1,6 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
+import {
+  ARENA_SLOT_IDS,
+  compareThumbnails,
+  type ArenaCandidateInput,
+} from '../engine/ab-arena.js';
 import { auditPlatform, auditThumbnail, ENGINE_VERSION } from '../engine/auditor.js';
 import { renderSafeZoneOverlayRgba } from '../engine/image-ops.js';
 import {
@@ -109,6 +114,58 @@ export const MCP_TOOLS = [
         },
       },
       required: ['platform'],
+    },
+  },
+  {
+    name: 'compare_thumbnails',
+    description:
+      'Run deterministic A/B or A/B/C head-to-head cover comparison across a single platform or all 6 platforms simultaneously, returning ranked candidates, exact point delta badges, per-dimension wins (Safe-Zone / Squint / WCAG / Dark-Pop), per-platform winners, and the overall WINNER.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        candidates: {
+          type: 'array',
+          minItems: 2,
+          maxItems: 3,
+          description: '2 or 3 candidate covers to compare side-by-side (A, B, optional C).',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', enum: ['A', 'B', 'C'] },
+              label: { type: 'string' },
+              imagePath: { type: 'string' },
+              imageBase64: { type: 'string' },
+              sample: { type: 'string', enum: ['before', 'after', 'xhs'] },
+              title: { type: 'string' },
+            },
+          },
+        },
+        platforms: {
+          type: 'array',
+          items: { type: 'string', enum: [...ALL_PLATFORM_IDS] },
+          description: 'Target platforms to evaluate (defaults to all 6 platforms simultaneously).',
+        },
+        focusPlatform: {
+          type: 'string',
+          enum: ['all', ...ALL_PLATFORM_IDS],
+          description: 'Ranking scope: "all" (default) or a specific platform ID.',
+        },
+        title: {
+          type: 'string',
+          description: 'Optional shared video/post title.',
+        },
+        theme: {
+          type: 'string',
+          enum: ['dark', 'light'],
+          description: 'Feed surface theme context (default: dark).',
+        },
+        lang: {
+          type: 'string',
+          enum: ['en', 'zh'],
+          description: 'Summary language preference (default: en).',
+        },
+      },
+      required: ['candidates'],
     },
   },
 ];
@@ -263,6 +320,75 @@ export function handleMcpRequest(req: JsonRpcRequest): JsonRpcResponse | null {
                   : `${markdown}\n\n\`\`\`svg\n${svg}\n\`\`\``,
               },
             ],
+          },
+        };
+      }
+
+      if (toolName === 'compare_thumbnails') {
+        const rawCandidates = args.candidates;
+        if (!Array.isArray(rawCandidates) || rawCandidates.length < 2 || rawCandidates.length > 3) {
+          throw new Error('`candidates` must be an array of 2 or 3 candidate cover objects.');
+        }
+
+        const parsedCandidates: ArenaCandidateInput[] = rawCandidates.map((item, idx) => {
+          const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+          const rawId = typeof rec.id === 'string' ? rec.id.toUpperCase() : '';
+          const id =
+            rawId === 'A' || rawId === 'B' || rawId === 'C' ? rawId : ARENA_SLOT_IDS[idx];
+          const label =
+            typeof rec.label === 'string' && rec.label.trim() !== ''
+              ? rec.label.trim()
+              : typeof rec.imagePath === 'string' && rec.imagePath.trim() !== ''
+              ? path.basename(rec.imagePath)
+              : typeof rec.sample === 'string' && rec.sample.trim() !== ''
+              ? `sample:${rec.sample}`
+              : `Cover ${id}`;
+          return {
+            id,
+            label,
+            image: resolveToolImage(rec),
+            title: typeof rec.title === 'string' ? rec.title : undefined,
+          };
+        });
+
+        let platforms: PlatformId[] | undefined;
+        if (Array.isArray(args.platforms)) {
+          platforms = parsePlatformList(args.platforms.map(String).join(','));
+        } else if (typeof args.platforms === 'string') {
+          platforms = parsePlatformList(args.platforms);
+        }
+
+        const rawFocus = typeof args.focusPlatform === 'string' ? args.focusPlatform.toLowerCase() : 'all';
+        const focusPlatform: PlatformId | 'all' =
+          rawFocus === 'all'
+            ? 'all'
+            : isPlatformId(rawFocus)
+            ? rawFocus
+            : 'all';
+
+        const theme: FeedTheme = args.theme === 'light' ? 'light' : 'dark';
+        const title = typeof args.title === 'string' ? args.title : '';
+        const lang = args.lang === 'zh' ? 'zh' : 'en';
+
+        const comparison = compareThumbnails(parsedCandidates, {
+          platforms,
+          focusPlatform,
+          title,
+          theme,
+          lang,
+        });
+
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            content: [
+              {
+                type: 'text',
+                text: JSON.stringify(comparison, null, 2),
+              },
+            ],
+            structuredContent: comparison,
           },
         };
       }

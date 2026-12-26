@@ -5,6 +5,7 @@ export interface CopyDict {
   offlineBadge: string;
   tabFeed: string;
   tabAudit: string;
+  tabArena: string;
   tabComposer: string;
   sampleBefore: string;
   sampleAfter: string;
@@ -82,8 +83,19 @@ export interface CopyDict {
   privacyAirplaneTip: string;
   mobileNavFeed: string;
   mobileNavXray: string;
+  mobileNavArena: string;
   mobileNavStudio: string;
   mobileNavReport: string;
+  arenaAllPlatforms: string;
+  arenaAddC: string;
+  arenaRemoveC: string;
+  arenaExportVerdict: string;
+  arenaVerdictExported: string;
+  arenaWinnerBadge: string;
+  arenaReplaceSlot: string;
+  arenaSendToFeed: string;
+  arenaPlatformMatrix: string;
+  arenaPasteToast: string;
   webviewGuardText: string;
   webviewCopyLink: string;
   webviewCopiedLink: string;
@@ -96,9 +108,10 @@ export interface CopyDict {
 export const COPY: Record<Lang, CopyDict> = {
   en: {
     brandSub: 'Cover Darkroom',
-    offlineBadge: 'v0.2.0 · 100% LOCAL',
+    offlineBadge: 'v0.3.0 · 100% LOCAL',
     tabFeed: 'Feed Simulator',
     tabAudit: 'Safe-Zone & Squint',
+    tabArena: 'A/B Arena',
     tabComposer: 'Cover Composer',
     sampleBefore: 'Before (Fail)',
     sampleAfter: 'After (A+)',
@@ -178,8 +191,19 @@ export const COPY: Record<Lang, CopyDict> = {
       'Verification tip: Turn on Airplane Mode or disconnect Wi-Fi before uploading thumbnails or videos — 6-platform safe-zone checks, squint test & PNG export still run 100% locally.',
     mobileNavFeed: 'Feed',
     mobileNavXray: 'X-Ray',
+    mobileNavArena: 'A/B',
     mobileNavStudio: 'Studio',
     mobileNavReport: 'Audit',
+    arenaAllPlatforms: 'All 6 Platforms',
+    arenaAddC: 'Add Cover C',
+    arenaRemoveC: 'Remove C',
+    arenaExportVerdict: 'Export Verdict PNG',
+    arenaVerdictExported: 'Verdict PNG Saved',
+    arenaWinnerBadge: 'WINNER',
+    arenaReplaceSlot: 'Upload / Drop',
+    arenaSendToFeed: 'Inspect in Feed',
+    arenaPlatformMatrix: 'Per-Platform Head-to-Head Matrix',
+    arenaPasteToast: 'Pasted cover into Arena Slot',
     webviewGuardText:
       'In-app browser detected — open in Safari / Chrome for offline install & full PNG exports.',
     webviewCopyLink: 'Copy Link',
@@ -191,9 +215,10 @@ export const COPY: Record<Lang, CopyDict> = {
   },
   zh: {
     brandSub: '封测实验室',
-    offlineBadge: 'v0.2.0 · 纯本地离线',
+    offlineBadge: 'v0.3.0 · 纯本地离线',
     tabFeed: '真实信息流模拟',
     tabAudit: '遮挡与眯眼体检',
+    tabArena: 'A/B 对决',
     tabComposer: '多比例封面合成',
     sampleBefore: '反面教材(报错)',
     sampleAfter: '优化范例(A+)',
@@ -273,8 +298,19 @@ export const COPY: Record<Lang, CopyDict> = {
       '验证小贴士：上传封面图片或本地视频前可先断开 Wi-Fi 或开启飞行模式，六大平台安全区检测、眯眼测试与报告图导出照常 100% 离线运行。',
     mobileNavFeed: '信息流',
     mobileNavXray: '遮挡',
+    mobileNavArena: 'A/B',
     mobileNavStudio: '合成',
     mobileNavReport: '体检',
+    arenaAllPlatforms: '全 6 平台综合',
+    arenaAddC: '添加封面 C',
+    arenaRemoveC: '移除 C',
+    arenaExportVerdict: '导出裁决图 PNG',
+    arenaVerdictExported: '已保存裁决图 PNG',
+    arenaWinnerBadge: '胜出',
+    arenaReplaceSlot: '上传 / 拖入',
+    arenaSendToFeed: '送入信息流实测',
+    arenaPlatformMatrix: '六大平台逐项对决战绩',
+    arenaPasteToast: '已粘贴剪贴板封面至对决槽位',
     webviewGuardText:
       '当前处于应用内浏览器，建议点击右上角「在默认浏览器打开」以启用离线安装与完整 PNG 报告导出。',
     webviewCopyLink: '复制链接',

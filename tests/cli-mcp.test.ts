@@ -47,11 +47,12 @@ describe('CLI image I/O and audit commands', () => {
     const help = runCli(['--help']);
     expect(help.exitCode).toBe(0);
     expect(help.stdout).toContain('thumblab audit');
+    expect(help.stdout).toContain('thumblab compare');
     expect(help.stdout).toContain('thumblab mcp');
 
     const ver = runCli(['--version']);
     expect(ver.exitCode).toBe(0);
-    expect(ver.stdout).toContain('0.2.0');
+    expect(ver.stdout).toContain('0.3.0');
   });
 
   it('audits real PNG files and outputs valid deterministic JSON', () => {
@@ -133,7 +134,11 @@ describe('Built-in stdio MCP server protocol', () => {
 
     const list = handleMcpRequest({ jsonrpc: '2.0', id: 3, method: 'tools/list' });
     const tools = (list?.result as { tools: typeof MCP_TOOLS }).tools;
-    expect(tools.map((t) => t.name)).toEqual(['audit_thumbnail', 'render_safezone_report']);
+    expect(tools.map((t) => t.name)).toEqual([
+      'audit_thumbnail',
+      'render_safezone_report',
+      'compare_thumbnails',
+    ]);
   });
 
   it('executes audit_thumbnail tool with imagePath and imageBase64', () => {
@@ -256,7 +261,7 @@ describe('Built-in stdio MCP server protocol', () => {
       .map((l) => JSON.parse(l));
     expect(lines).toHaveLength(3);
     expect(lines[0].result.serverInfo.name).toBe('thumblab');
-    expect(lines[1].result.tools).toHaveLength(2);
+    expect(lines[1].result.tools).toHaveLength(3);
     const parsedReport = JSON.parse(lines[2].result.content[0].text);
     expect(parsedReport.platforms).toHaveLength(2);
     expect(parsedReport.overallScore).toBeGreaterThanOrEqual(80);

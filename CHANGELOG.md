@@ -2,10 +2,12 @@
 
 All notable changes to **ThumbLab (封测实验室)** are documented in this file.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-26
 
 ### Added
-- **Global `Ctrl+V / Cmd+V` Clipboard Image Paste**: Paste cover screenshots copied from Figma, Photoshop, or browsers anywhere outside text inputs for an instant 6-platform CTR safe-zone & squint-test audit.
+- **A/B/C Head-to-Head Cover Arena Mode (`src/engine/ab-arena.ts` + Web UI + CLI `thumblab compare <a> <b> [c]` + MCP `compare_thumbnails`)**: Drop or `Cmd+V` paste 2–3 candidate covers side-by-side (`A`, `B`, optional `C`), score across a selected platform or all 6 platforms simultaneously, rank with exact point delta badges (`+14 pts vs B`), highlight per-dimension wins (Safe-Zone / Squint / WCAG / Dark-Melt), award a crisp **WINNER** badge, and export a `1200×675` **A/B Battle Verdict Card PNG** in 1 click.
+- **Pro Vision Inspector: Grayscale Luminance Value + Color-Blindness Simulator (`src/engine/vision-sim.ts`)**: Pure linear-RGB Rec.709 luminance grayscale + Viénot/Brettel/Machado dichromatic transforms allowing live toggle between `Normal / Grayscale / Deuteranopia / Protanopia / Tritanopia` directly inside both the Feed Simulator and Safe-Zone & Squint Lab.
+- **Global `Ctrl+V / Cmd+V` Clipboard Image Paste**: Paste cover screenshots copied from Figma, Photoshop, or browsers anywhere outside text inputs (including directly into the armed Arena slot A/B/C) for an instant 6-platform CTR audit.
 - **Pure-Local Lazy-Loaded `.HEIC`/`.HEIF` Decoding (`src/engine/heic.ts`)**: Decode iPhone `.HEIC`/`.HEIF` covers 100% locally in browser RAM via a lazy-loaded bundled `libheif-js` WASM chunk (zero initial bundle bloat, zero external CDN) with structured error handling and actionable bilingual fallback tips.
 - **In-App WebView Guard Banner**: Detects WeChat, Xiaohongshu (`xhs`), QQ, Weibo, and Lark in-app browsers (or `?webview=1`) and renders a dismissible bilingual top bar with a 1-click Copy Link button.
 - **iPhone Safe-Area & PWA File Handlers**: Added `viewport-fit=cover`, declared `file_handlers` (`image/*`, `.heic`, `.heif`) in `manifest.webmanifest`, and wired `window.launchQueue.setConsumer(...)`.

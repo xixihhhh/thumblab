@@ -21,7 +21,9 @@ import type {
   PlatformId,
 } from '../engine/types';
 import { COPY, type Lang } from '../i18n';
+import type { VisionMode } from '../engine/vision-sim';
 import { PeerThumb } from './PeerThumb';
+import { VisionFilterBar, VisionSvgFilters } from './VisionFilterBar';
 
 interface FeedSimulatorProps {
   lang: Lang;
@@ -31,6 +33,8 @@ interface FeedSimulatorProps {
   onToggleFeedTheme: () => void;
   showSafeZones: boolean;
   onToggleSafeZones: () => void;
+  visionMode: VisionMode;
+  onChangeVisionMode: (m: VisionMode) => void;
   coverUrl: string;
   title: string;
   onTitleChange: (val: string) => void;
@@ -67,6 +71,8 @@ export const FeedSimulator: React.FC<FeedSimulatorProps> = ({
   onToggleFeedTheme,
   showSafeZones,
   onToggleSafeZones,
+  visionMode,
+  onChangeVisionMode,
   coverUrl,
   title,
   onTitleChange,
@@ -169,8 +175,20 @@ export const FeedSimulator: React.FC<FeedSimulatorProps> = ({
         </span>
       </div>
 
+      {/* Pro Vision Inspector: Grayscale Value & Color-Blindness Live Toggle */}
+      <VisionSvgFilters />
+      <VisionFilterBar lang={lang} mode={visionMode} onChangeMode={onChangeVisionMode} />
+
       {/* Authentic Multi-Platform Feed Stage */}
-      <div className={`feed-frame ${feedTheme === 'dark' ? 'feed-dark' : 'feed-light'}`}>
+      <div
+        className={`feed-frame ${feedTheme === 'dark' ? 'feed-dark' : 'feed-light'}`}
+        data-vision-active={visionMode}
+        style={
+          visionMode !== 'normal'
+            ? { filter: `url(#thumblab-vision-${visionMode})` }
+            : undefined
+        }
+      >
         {/* YouTube Home Feed (16:9) */}
         {platform === 'youtube' && (
           <div className="feed-grid-yt">

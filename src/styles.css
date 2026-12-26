@@ -185,11 +185,11 @@ button {
 /* Precision Top Bar */
 .topbar {
   height: 54px;
-  padding: 0 max(18px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px));
+  padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   border-bottom: 1px solid var(--hairline);
   background: var(--bg-canvas);
   position: sticky;
@@ -235,14 +235,14 @@ button {
 }
 
 .mode-tab {
-  padding: 5px 12px;
+  padding: 5px 9px;
   border-radius: 4px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-secondary);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: background 120ms ease, color 120ms ease;
   white-space: nowrap;
 }
@@ -261,7 +261,7 @@ button {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
@@ -274,8 +274,8 @@ button {
 }
 
 .pill-btn {
-  padding: 5px 9px;
-  font-size: 11.5px;
+  padding: 5px 7px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--ink-secondary);
   border-right: 1px solid var(--hairline);
@@ -1600,9 +1600,9 @@ button {
     bottom: 0;
     z-index: 70;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 4px;
-    padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px));
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px));
     background: var(--bg-surface);
     border-top: 1px solid var(--hairline);
   }
@@ -1626,5 +1626,355 @@ button {
     background: var(--bg-elevated);
     border-color: var(--ink-primary);
     color: var(--ink-primary);
+  }
+}
+
+/* ==========================================================================
+   v0.3.0 Additions: Pro Vision Inspector Bar & A/B/C Head-to-Head Cover Arena
+   ========================================================================== */
+
+.vision-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+}
+
+.vision-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vision-bar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.vision-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.vision-pill {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.vision-pill:hover {
+  border-color: var(--hairline-strong);
+  color: var(--ink-primary);
+}
+
+.vision-pill.active {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: var(--bg-canvas);
+}
+
+.vision-bar-hint {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  padding-top: 5px;
+  border-top: 1px dashed var(--hairline);
+}
+
+/* A/B/C Cover Arena Mode */
+.arena-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.arena-verdict-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 7px;
+  background: var(--bg-surface);
+  border: 1px solid var(--signal-emerald);
+  box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.14);
+}
+
+.arena-verdict-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.arena-verdict-summary {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.arena-paste-hint {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.arena-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.arena-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.arena-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.arena-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.arena-card.is-winner {
+  border-color: var(--signal-emerald);
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2);
+}
+
+.arena-card.is-armed {
+  box-shadow: 0 0 0 2px var(--ink-primary);
+}
+
+.arena-card.is-dragover {
+  border-color: var(--signal-amber);
+  background: var(--bg-elevated);
+}
+
+.arena-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.arena-slot-letter {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.arena-winner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--signal-emerald-soft);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: var(--signal-emerald);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.arena-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.arena-delta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.arena-delta-pill.is-win {
+  background: var(--signal-emerald);
+  color: #09090b;
+}
+
+.arena-delta-pill.is-trail {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  color: var(--ink-secondary);
+}
+
+.arena-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arena-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.arena-armed-tag {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(9, 9, 11, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fafafa;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.arena-score-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.arena-grade {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.arena-score {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.arena-score small {
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-left: 2px;
+}
+
+.arena-slot-name {
+  font-size: 11px;
+  color: var(--ink-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 55%;
+}
+
+.arena-dim-wins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.arena-dim-win-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--signal-emerald-soft);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: var(--signal-emerald);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.arena-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+@media (max-width: 1100px) {
+  .arena-grid.cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .vision-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    width: 100%;
+    padding-bottom: 2px;
+  }
+
+  .vision-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vision-pill {
+    flex: 0 0 auto;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 11px;
+  }
+
+  .arena-grid.cols-2,
+  .arena-grid.cols-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .arena-card-actions .btn-outline {
+    min-height: 40px;
+    height: 40px;
   }
 }

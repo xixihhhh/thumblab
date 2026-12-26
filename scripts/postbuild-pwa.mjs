@@ -140,7 +140,7 @@ const precacheList = [
   ...Array.from(entryAssetSet).sort(),
 ];
 
-const swSource = `const CACHE_NAME = 'thumblab-v0.2.1';
+const swSource = `const CACHE_NAME = 'thumblab-v0.3.0';
 const PRECACHE_URLS = ${JSON.stringify(precacheList, null, 2)};
 
 self.addEventListener('install', (event) => {
@@ -240,9 +240,9 @@ fs.writeFileSync(
 
 fs.writeFileSync(
   path.join(docsDir, 'llms.txt'),
-  `# ThumbLab (封测实验室)
+  `# ThumbLab (封测实验室) v0.3.0
 
-> 100% Local-First Offline Multi-Platform Thumbnail & Cover Studio + Real Feed Simulator + Deterministic CTR Visual Auditor.
+> 100% Local-First Offline Multi-Platform Thumbnail & Cover Studio + Real Feed Simulator + A/B/C Head-to-Head Cover Arena + Pro Vision Inspector + Deterministic CTR Visual Auditor.
 
 ## Live Offline PWA
 - https://xixihhhh.github.io/thumblab/
@@ -252,13 +252,16 @@ fs.writeFileSync(
 
 ## Capabilities
 - 6-Platform Real Feed & Safe-Zone Simulator: YouTube (16:9), Bilibili (16:10), Xiaohongshu (3:4), Douyin (3:4), TikTok/Reels/Shorts (9:16), WeChat Official Account (2.35:1 + 1:1).
+- A/B/C Head-to-Head Cover Arena Mode: Drop or Cmd+V paste 2–3 covers side-by-side, score across 1 platform or all 6 platforms simultaneously, view exact delta badges (\`+14 pts vs B\`), per-dimension wins (Safe-Zone / Squint / WCAG / Dark-Melt), WINNER badge, and 1-click export \`1200×675\` A/B Battle Verdict Card PNG.
+- Pro Vision Inspector: Pure linear-RGB Rec.709 Grayscale Luminance Value + Brettel/Viénot Color-Blindness Simulator (Normal / Grayscale / Deuteranopia / Protanopia / Tritanopia) live inside both Feed Simulator & Squint Lab.
 - Deterministic CTR Visual Auditor: Safe-zone occlusion %, 120px mobile squint-test legibility, WCAG 2.1 contrast, Dark/Light feed border-melt detection, composite S/A/B/C/D grade.
 - Instant Global Ctrl+V / Cmd+V Clipboard Image Paste & Pure-Local Lazy-Loaded iPhone .HEIC/.HEIF Decoding (zero external CDN, zero cloud upload).
 - Built-in Multi-Ratio Cover Composer with local video sharpness-peak frame extraction and 1-click 16:9 + 3:4 + 9:16 PNG export.
 - 1-Click Shareable Mobile/Desktop Safe-Zone Report PNG Export (\`Export Audit Card PNG\`) + touch-friendly 6-platform swipeable mobile rail (\`390×844\`).
 - Interactive Live Zero-Upload Privacy Audit Popover (\`PerformanceObserver\`: \`Uploaded Bytes: 0 B · External Requests: 0\`) + automatic browser language detection.
-- CLI: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json\`
-- Stdio MCP Server: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab mcp\` exposing \`audit_thumbnail\` and \`render_safezone_report\`.
+- CLI: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json\`
+- CLI A/B Compare: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab compare cover-a.png cover-b.png [cover-c.png] --platform all --json\`
+- Stdio MCP Server: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab mcp\` exposing \`audit_thumbnail\`, \`compare_thumbnails\`, and \`render_safezone_report\`.
 `,
   'utf8',
 );

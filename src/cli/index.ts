@@ -2,6 +2,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  ARENA_SLOT_IDS,
+  compareThumbnails,
+  formatArenaTerminalReport,
+  type ArenaCandidateInput,
+} from '../engine/ab-arena.js';
 import { auditPlatform, auditThumbnail, ENGINE_VERSION } from '../engine/auditor.js';
 import { renderSafeZoneOverlayRgba } from '../engine/image-ops.js';
 import {
@@ -31,6 +37,7 @@ const HELP_TEXT = `ThumbLab v${ENGINE_VERSION} — 100% Local-First Multi-Platfo
 Usage:
   thumblab audit <image.png|jpg> [options]
   thumblab audit --sample <before|after|xhs> [options]
+  thumblab compare <coverA> <coverB> [coverC] [options]
   thumblab render <image.png|jpg> --platform <id> --out <file.png|file.svg>
   thumblab mcp
 
@@ -43,13 +50,21 @@ Options (audit):
   --fail-on-occlusion   Exit code 1 if any critical/warning safe-zone fails
   --sample <preset>     Audit a built-in demo cover (before, after, xhs)
 
+Options (compare):
+  <coverA> <coverB> [coverC]  2 or 3 local PNG/JPEG files (or sample:before / sample:after / sample:xhs)
+  --samples <a,b[,c]>   Compare built-in demo presets without files (e.g. before,after,xhs)
+  --platform <list>     Single platform or comma-separated list (default: all 6 simultaneously)
+  --title <text>        Optional video/post title shared across candidates
+  --theme <dark|light>  Feed background mode context (default: dark)
+  --json                Output deterministic JSON arena ranking & dimension deltas
+
 Options (render):
   --platform <id>       Single platform id (${ALL_PLATFORM_IDS.join(' | ')})
   --out <path>          Output .png or .svg safe-zone diagnostic file
   --sample <preset>     Use built-in demo cover instead of an image path
 
 MCP Server:
-  thumblab mcp          Start stdio MCP server (tools: audit_thumbnail, render_safezone_report)
+  thumblab mcp          Start stdio MCP server (tools: audit_thumbnail, compare_thumbnails, render_safezone_report)
 `;
 
 function formatHumanReport(report: AuditReport): string {
@@ -102,7 +117,15 @@ function hasFlag(args: string[], flag: string): boolean {
 }
 
 function getPositionalArgs(args: string[]): string[] {
-  const valueFlags = new Set(['--platform', '--title', '--theme', '--min-score', '--out', '--sample']);
+  const valueFlags = new Set([
+    '--platform',
+    '--title',
+    '--theme',
+    '--min-score',
+    '--out',
+    '--sample',
+    '--samples',
+  ]);
   const pos: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
@@ -163,6 +186,65 @@ export function runCli(argv: string[]): CliResult {
       const exitCode = failedScore || (failOnOcclusion && anyFailedZone) ? 1 : 0;
 
       return { exitCode, stdout, stderr: '' };
+    }
+
+    if (command === 'compare') {
+      const samplesFlag = getFlagValue(rest, '--samples');
+      const positionals = getPositionalArgs(rest);
+      const sources = samplesFlag
+        ? samplesFlag
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .map((preset) => ({ kind: 'sample' as const, value: preset }))
+        : positionals.map((p) =>
+            p.startsWith('sample:')
+              ? { kind: 'sample' as const, value: p.slice('sample:'.length) }
+              : { kind: 'file' as const, value: p },
+          );
+
+      if (sources.length < 2 || sources.length > 3) {
+        return {
+          exitCode: 2,
+          stdout: '',
+          stderr:
+            'Error: `thumblab compare` requires 2 or 3 cover images (or --samples before,after[,xhs]).\n',
+        };
+      }
+
+      const candidates: ArenaCandidateInput[] = sources.map((src, idx) => {
+        const slotId = ARENA_SLOT_IDS[idx];
+        if (src.kind === 'sample') {
+          return {
+            id: slotId,
+            label: `sample:${src.value}`,
+            image: loadSampleImage(src.value),
+          };
+        }
+        return {
+          id: slotId,
+          label: path.basename(src.value),
+          image: readImageFile(src.value),
+        };
+      });
+
+      const platforms = parsePlatformList(getFlagValue(rest, '--platform'));
+      const title = getFlagValue(rest, '--title') ?? '';
+      const rawTheme = getFlagValue(rest, '--theme');
+      const theme: FeedTheme = rawTheme === 'light' ? 'light' : 'dark';
+      const asJson = hasFlag(rest, '--json');
+
+      const comparison = compareThumbnails(candidates, {
+        platforms,
+        focusPlatform: platforms.length === 1 ? platforms[0] : 'all',
+        title,
+        theme,
+      });
+
+      const stdout = asJson
+        ? `${JSON.stringify(comparison, null, 2)}\n`
+        : `${formatArenaTerminalReport(comparison)}\n`;
+      return { exitCode: 0, stdout, stderr: '' };
     }
 
     if (command === 'render') {

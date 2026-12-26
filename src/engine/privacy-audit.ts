@@ -1,7 +1,7 @@
 export type Lang = 'en' | 'zh';
 
 export const THUMBLAB_NPX_BASE =
-  'npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.2.0/thumblab-0.2.0.tgz thumblab';
+  'npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab';
 
 /**
  * Automatic browser language detection order (P0-2):
