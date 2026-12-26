@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://xixihhhh.github.io/thumblab/sitemap.xml

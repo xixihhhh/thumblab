@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a rendering issue, safe-zone coordinate drift, CLI bug, or MCP protocol issue.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Concise description of the bug and which surface (Web PWA, CLI, or MCP) it affects.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Affected Platform Spec (if applicable)
+      options:
+        - YouTube (16:9)
+        - Bilibili (16:10)
+        - Xiaohongshu (3:4)
+        - Douyin (3:4)
+        - TikTok / Reels / Shorts (9:16)
+        - WeChat Official Account (2.35:1 + 1:1)
+        - General / CLI / MCP
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run `npx thumblab audit cover.png --platform youtube`
+        2. Observe...
+    validations:
+      required: true

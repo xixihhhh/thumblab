@@ -1,0 +1,16 @@
+# ThumbLab (封测实验室)
+
+> 100% Local-First Offline Multi-Platform Thumbnail & Cover Studio + Real Feed Simulator + Deterministic CTR Visual Auditor.
+
+## Live Offline PWA
+- https://xixihhhh.github.io/thumblab/
+
+## Repository
+- https://github.com/xixihhhh/thumblab (MIT License)
+
+## Capabilities
+- 6-Platform Real Feed & Safe-Zone Simulator: YouTube (16:9), Bilibili (16:10), Xiaohongshu (3:4), Douyin (3:4), TikTok/Reels/Shorts (9:16), WeChat Official Account (2.35:1 + 1:1).
+- Deterministic CTR Visual Auditor: Safe-zone occlusion %, 120px mobile squint-test legibility, WCAG 2.1 contrast, Dark/Light feed border-melt detection, composite S/A/B/C/D grade.
+- Built-in Multi-Ratio Cover Composer with local video sharpness-peak frame extraction and 1-click 16:9 + 3:4 + 9:16 PNG export.
+- CLI: `npx thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json`
+- Stdio MCP Server: `thumblab mcp` exposing `audit_thumbnail` and `render_safezone_report`.

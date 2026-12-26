@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a new platform feed template, safe-zone rule, composer preset, or CLI/MCP capability.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Creator Workflow Problem
+      description: What thumbnail or cover check are you trying to automate?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Note how it can stay 100% local-first and deterministic.
+    validations:
+      required: true

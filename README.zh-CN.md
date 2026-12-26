@@ -1,0 +1,99 @@
+# ThumbLab（封测实验室）
+
+<p align="center">
+  <strong>100% 纯本地离线多平台封面实验室 · 真实信息流模拟器 · 确定性 CTR 视觉体检引擎</strong><br/>
+  零云端上传 · 零订阅费 · 开源免费替代 Pikzels ($14–$40/月) / 1of10 ($19–$89/月) / ThumbsUp
+</p>
+
+<p align="center">
+  <a href="https://xixihhhh.github.io/thumblab/?lang=zh"><strong>在线打开离线桌面版 (PWA)</strong></a> ·
+  <a href="./README.md"><strong>English README</strong></a> ·
+  <a href="#cli-与-mcp-使用指南"><strong>CLI 与 MCP 服务</strong></a> ·
+  <a href="https://github.com/xixihhhh/thumblab/releases"><strong>版本发布</strong></a>
+</p>
+
+<p align="center">
+  <img src="./docs/assets/demo.gif" alt="ThumbLab 多平台信息流模拟、安全区遮挡检测、120px 眯眼测试与封面合成演示" width="100%" />
+</p>
+
+---
+
+## 为什么做 ThumbLab？
+
+大量优质视频和图文输在封面细节上：核心大字正好被 YouTube 右下角时长挡住、B站底部播放量弹幕条吞掉副标题、抖音/TikTok 右侧点赞栏挡住表情、深色封面在暗黑模式下边缘融进背景。
+
+**ThumbLab（封测实验室）** 用纯 TypeScript 确定性视觉算法在本地浏览器内存（或 Node.js CLI / MCP）中毫秒级完成检测，**所有图片与视频绝不上传任何云端服务器**。
+
+### 核心能力
+
+1. **六大平台真实信息流与官方安全区模拟**
+   - **YouTube 首页推荐流**（`16:9` 深浅模式、右下角时长角标、右上角悬停按钮、底边进度条）
+   - **B站双列推荐流**（`16:10` 底部播放量/弹幕/时长栏、右上角角标、双行标题截断实测）
+   - **小红书双列瀑布流**（`3:4` 竖版封面、右上角多图/视频角标、底部指示点接缝与作者点赞栏）
+   - **抖音主页三列网格**（`3:4` 裁切、左下角点赞角标、左上角置顶/合集标）
+   - **TikTok / Reels / Shorts**（`9:16` 全屏手机框、右侧互动按钮栏、底部 23% 账号文案与音乐盲区）
+   - **微信公众号双尺寸封面**（`2.35:1` 头条标题遮罩 + 中间 `1:1` 转发卡片裁切同步预览）
+   - **8 张真实竞品信息流混排**：把你的候选封面放进真实创作者推荐流中，一眼判断是否「跳出画面」。
+
+2. **确定性 CTR 视觉体检引擎（无玄学、可复现）**
+   - **安全区遮挡量化分析**：基于 Sobel 边缘梯度与高对比度笔画跃迁密度，精确报告每个平台盲区的遮挡风险百分比（如：`28% 高对比度视觉细节落入 YouTube 右下角时长角标遮挡区`）。
+   - **120px 手机眯眼测试**：下采样至 120px 并施加高斯模糊，模拟手机快速滑屏的首眼辨识度，量化视觉焦点反差、主体分离度与香农杂乱度熵值。
+   - **WCAG 2.1 对比度与防融边检测**：同时评估前景文字对比度与封面外框在深色模式 (`#0F0F0F`) / 浅色模式 (`#FFFFFF`) 下的边缘分离度。
+   - **综合评级 (`S/A/B/C/D`) + 一键自动修复**。
+
+3. **内置多比例封面合成器 + 本地视频清晰度峰值抽帧**
+   - 支持拖入图片或本地视频（`MP4/WebM/MOV`），基于拉普拉斯方差自动挑选最不糊的清晰度峰值帧。
+   - 拖动构图、暗房轮廓光、防融边细框、压角暗晕、背景景深虚化、5 套 2026 编辑部中英安全区标题预设、标注框与指示箭头，**一键打包导出 `16:9` + `3:4` + `9:16` PNG**。
+
+4. **双端交付：免安装离线 PWA + CLI + Stdio MCP**
+   - 访问 [xixihhhh.github.io/thumblab/?lang=zh](https://xixihhhh.github.io/thumblab/?lang=zh) 点击右上角「安装离线桌面版」，即可断网秒开。
+
+---
+
+## CLI 与 MCP 使用指南
+
+```bash
+# 多平台命令行体检
+npx thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin
+
+# CI/自动化质检门禁（低于 80 分或安全区失败自动退出码 1）
+npx thumblab audit cover.png --platform youtube,bilibili --min-score 80 --fail-on-occlusion --json
+
+# 无需准备图片，直接体验内置反面教材 vs 优化范例
+npx thumblab audit --sample before --platform youtube,bilibili
+npx thumblab audit --sample after --platform all
+
+# 导出可视化安全区遮挡透视图（PNG / SVG）
+npx thumblab render cover.png --platform bilibili --out bili-safezone.png
+npx thumblab render cover.png --platform wechat --out wechat-safezone.svg
+```
+
+### 接入 AI Agent（Stdio MCP）
+
+```json
+{
+  "mcpServers": {
+    "thumblab": {
+      "command": "npx",
+      "args": ["-y", "thumblab", "mcp"]
+    }
+  }
+}
+```
+
+提供两个标准 MCP 工具：`audit_thumbnail`（返回六大平台确定性 CTR 体检 JSON）与 `render_safezone_report`（生成安全区 SVG/PNG/Markdown 诊断报告）。
+
+---
+
+## 本地开发
+
+```bash
+git clone https://github.com/xixihhhh/thumblab.git
+cd thumblab
+npm install
+npm run typecheck && npm run build && npm test
+```
+
+## 开源协议
+
+[MIT License](./LICENSE) © 2026 [xixihhhh](https://github.com/xixihhhh)

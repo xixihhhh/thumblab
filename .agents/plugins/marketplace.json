@@ -1,0 +1,20 @@
+{
+  "name": "thumblab",
+  "owner": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "plugins": [
+    {
+      "name": "thumblab",
+      "source": "./skills/thumblab",
+      "description": "Local-first multi-platform thumbnail safe-zone & CTR visual auditor (CLI + stdio MCP + Offline PWA).",
+      "version": "0.1.0",
+      "license": "MIT",
+      "mcp": {
+        "command": "npx",
+        "args": ["-y", "thumblab", "mcp"]
+      }
+    }
+  ]
+}

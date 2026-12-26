@@ -1,0 +1,78 @@
+{
+  "name": "thumblab",
+  "version": "0.1.0",
+  "description": "100% local-first offline multi-platform thumbnail & cover studio, real feed simulator, and deterministic CTR visual auditor for YouTube, Bilibili, Xiaohongshu, Douyin, TikTok/Reels, and WeChat.",
+  "type": "module",
+  "license": "MIT",
+  "author": "xixihhhh",
+  "homepage": "https://xixihhhh.github.io/thumblab/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xixihhhh/thumblab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xixihhhh/thumblab/issues"
+  },
+  "keywords": [
+    "thumbnail",
+    "youtube-thumbnail",
+    "bilibili",
+    "xiaohongshu",
+    "douyin",
+    "tiktok",
+    "ctr",
+    "safe-zone",
+    "squint-test",
+    "cover-maker",
+    "offline-pwa",
+    "mcp",
+    "cli",
+    "creator-tools"
+  ],
+  "bin": {
+    "thumblab": "./dist/cli/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/engine/index.d.ts",
+      "import": "./dist/engine/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.cli.json --noEmit",
+    "build:cli": "tsc -p tsconfig.cli.json && node -e \"import('fs').then(fs=>{const p='dist/cli/index.js';if(fs.existsSync(p))fs.chmodSync(p,0o755);})\"",
+    "build:web": "node -e \"import('fs').then(fs=>{const d='docs/assets';if(fs.existsSync(d))for(const f of fs.readdirSync(d))if(/^index-.*\\.(js|css)$/.test(f))fs.unlinkSync(d+'/'+f);})\" && vite build && node scripts/postbuild-pwa.mjs",
+    "build": "npm run build:cli && npm run build:web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "lucide-react": "^0.475.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "vitest": "^3.0.4"
+  }
+}
