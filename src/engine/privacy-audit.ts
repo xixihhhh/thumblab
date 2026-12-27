@@ -148,7 +148,7 @@ export function startLivePrivacyAudit(
   try {
     const existing = (g.performance.getEntriesByType?.('resource') ??
       []) as PrivacyResourceEntryLike[];
-    collect(existing);
+    collect(existing); // The observer below must not replay these entries.
   } catch {
     onUpdate(summarizePrivacyAudit([], pageOrigin, 0));
   }
@@ -160,7 +160,7 @@ export function startLivePrivacyAudit(
       const obs = new ObsCtor((entryList) => {
         collect(entryList.getEntries() as PrivacyResourceEntryLike[]);
       });
-      obs.observe({ type: 'resource', buffered: true });
+      obs.observe({ type: 'resource', buffered: false });
       observer = obs;
     } catch {
       try {

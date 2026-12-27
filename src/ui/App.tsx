@@ -232,7 +232,8 @@ export const App: React.FC = () => {
   // Sync theme attribute on documentElement
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', appTheme);
-  }, [appTheme]);
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  }, [appTheme, lang]);
 
   // Listen for PWA beforeinstallprompt
   useEffect(() => {

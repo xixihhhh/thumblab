@@ -75,7 +75,7 @@ export interface CopyDict {
   exportedAuditCard: string;
   privacyShortBadge: string;
   privacyPopoverTitle: string;
-  privacyUploadedBytes: string;
+  privacyNoUpload: string;
   privacyExternalReqs: string;
   privacyObserverLabel: string;
   privacyObserverLive: string;
@@ -108,7 +108,7 @@ export interface CopyDict {
 export const COPY: Record<Lang, CopyDict> = {
   en: {
     brandSub: 'Cover Darkroom',
-    offlineBadge: 'v0.3.0 · 100% LOCAL',
+    offlineBadge: 'Local processing',
     tabFeed: 'Feed Simulator',
     tabAudit: 'Safe-Zone & Squint',
     tabArena: 'A/B Arena',
@@ -180,15 +180,15 @@ export const COPY: Record<Lang, CopyDict> = {
     copied: 'Copied',
     exportAuditCard: 'Export Audit Card PNG',
     exportedAuditCard: 'Audit Card PNG Saved',
-    privacyShortBadge: '0 B Local',
-    privacyPopoverTitle: 'Live Zero-Upload Privacy Audit',
-    privacyUploadedBytes: 'Uploaded Bytes:',
-    privacyExternalReqs: 'External Requests:',
-    privacyObserverLabel: 'Monitor',
-    privacyObserverLive: 'PerformanceObserver Live',
+    privacyShortBadge: 'Local',
+    privacyPopoverTitle: 'Browser network activity',
+    privacyNoUpload: 'No online upload observed',
+    privacyExternalReqs: 'External requests observed: ',
+    privacyObserverLabel: 'Source',
+    privacyObserverLive: 'Browser resources',
     privacyLocalLoads: 'Same-Origin Local Loads',
     privacyAirplaneTip:
-      'Verification tip: Turn on Airplane Mode or disconnect Wi-Fi before uploading thumbnails or videos — 6-platform safe-zone checks, squint test & PNG export still run 100% locally.',
+      'Files are processed locally. This count covers cross-origin resources reported by the browser. It cannot measure upload traffic. Try going offline after loading the app.',
     mobileNavFeed: 'Feed',
     mobileNavXray: 'X-Ray',
     mobileNavArena: 'A/B',
@@ -215,7 +215,7 @@ export const COPY: Record<Lang, CopyDict> = {
   },
   zh: {
     brandSub: '封测实验室',
-    offlineBadge: 'v0.3.0 · 纯本地离线',
+    offlineBadge: '本地处理',
     tabFeed: '真实信息流模拟',
     tabAudit: '遮挡与眯眼体检',
     tabArena: 'A/B 对决',
@@ -287,15 +287,15 @@ export const COPY: Record<Lang, CopyDict> = {
     copied: '已复制',
     exportAuditCard: '导出体检报告图 PNG',
     exportedAuditCard: '已保存报告卡片 PNG',
-    privacyShortBadge: '0 B 零上传',
-    privacyPopoverTitle: '实时零上传隐私审计',
-    privacyUploadedBytes: '已上传字节:',
-    privacyExternalReqs: '外部请求:',
-    privacyObserverLabel: '审计引擎',
-    privacyObserverLive: 'PerformanceObserver 实时监测',
+    privacyShortBadge: '本地',
+    privacyPopoverTitle: '浏览器网络记录',
+    privacyNoUpload: '未观测到联网上传',
+    privacyExternalReqs: '浏览器观测到的外部请求：',
+    privacyObserverLabel: '数据来源',
+    privacyObserverLive: '浏览器资源记录',
     privacyLocalLoads: '同源本地资源',
     privacyAirplaneTip:
-      '验证小贴士：上传封面图片或本地视频前可先断开 Wi-Fi 或开启飞行模式，六大平台安全区检测、眯眼测试与报告图导出照常 100% 离线运行。',
+      '文件在本机处理。这里仅统计浏览器记录的外部资源请求，无法测量上传流量。可在页面加载后断网试用。',
     mobileNavFeed: '信息流',
     mobileNavXray: '遮挡',
     mobileNavArena: 'A/B',

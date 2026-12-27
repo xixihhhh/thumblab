@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  formatAuditBytes,
   startLivePrivacyAudit,
   type Lang,
   type PrivacyAuditSummary,
@@ -86,11 +85,6 @@ export const PrivacyAuditPill: React.FC<PrivacyAuditPillProps> = ({ lang }) => {
           </div>
 
           <div className="privacy-metric-line mono">
-            <span>{t.privacyUploadedBytes}</span>
-            <strong style={{ color: 'var(--signal-emerald)' }}>
-              {formatAuditBytes(audit.uploadedBytes)}
-            </strong>
-            <span style={{ color: 'var(--ink-muted)' }}>·</span>
             <span>{t.privacyExternalReqs}</span>
             <strong
               style={{
@@ -102,6 +96,7 @@ export const PrivacyAuditPill: React.FC<PrivacyAuditPillProps> = ({ lang }) => {
             >
               {audit.externalRequests}
             </strong>
+            {audit.externalRequests === 0 && audit.uploadedBytes === 0 && <span>{t.privacyNoUpload}</span>}
           </div>
 
           <div className="privacy-meta-grid mono">

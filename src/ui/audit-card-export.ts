@@ -87,7 +87,7 @@ export async function renderAuditCardPngBlob(
     45,
   );
 
-  const pillText = lang === 'zh' ? '100% 本地零上传 · 0 B' : '100% LOCAL · 0 B UPLOADED';
+  const pillText = lang === 'zh' ? '本机生成' : 'Created locally';
   ctx.font = `600 11px ${mono}`;
   const pillW = ctx.measureText(pillText).width + 26;
   drawRoundedRect(ctx, spec.width - 36 - pillW, 24, pillW, 28, 4);

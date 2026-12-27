@@ -51,9 +51,9 @@
 5. **专业视觉模拟器：灰度明度（Rec.709）+ 色盲视觉检验**
    - 在真实信息流与眯眼体检工作台内一键实时切换 **正常 / 灰度明度 / 绿色盲 (Deuteranopia) / 红色盲 (Protanopia) / 蓝色盲 (Tritanopia)**，采用严格线性 RGB Viénot/Brettel 矩阵。
 
-6. **一键导出可分享安全区体检报告图 PNG、实时零上传隐私审计与移动端 390px 体验**
+6. **一键导出可分享安全区体检报告图 PNG、浏览器外部请求记录与移动端 390px 体验**
    - 在体检面板一键点击 **「导出体检报告图 PNG」**，本地生成 `1200×675` 暗房质感报告卡片（含安全区遮挡框、CTR 评级、120px 眯眼/WCAG 指标与六大平台评分条）。
-   - 点击顶栏 **「纯本地离线」** 徽章可实时打开 `PerformanceObserver` 零上传审计浮层（`Uploaded Bytes: 0 B · External Requests: 0`）与飞行模式验证指南。
+   - 在顶栏查看浏览器观测到的外部资源请求次数。该数字不能测量上传流量，文件在本机处理。
    - 自动识别浏览器语言（`EN / 中文`），手机端支持横向滑选六大平台栏与底部单手切换，访问 [xixihhhh.github.io/thumblab/?lang=zh](https://xixihhhh.github.io/thumblab/?lang=zh) 即可离线秒开。
 
 ---

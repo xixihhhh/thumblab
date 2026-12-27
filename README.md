@@ -58,9 +58,9 @@ Creators routinely lose clicks because key headline text falls behind YouTube's 
 5. **Pro Vision Inspector: Grayscale Luminance Value + Color-Blindness Simulator**
    - Toggle live preview between **`Normal / Grayscale (Rec.709) / Deuteranopia / Protanopia / Tritanopia`** directly inside the Feed Simulator & Squint Lab using colorimetrically faithful linear-RGB Viénot/Brettel matrices.
 
-6. **1-Click Shareable Audit Card PNG, Live Privacy Audit & Mobile 390px UX**
+6. **1-Click Shareable Audit Card PNG, Browser network activity & Mobile 390px UX**
    - Click **Export Audit Card PNG** in the CTR Inspector to render a crisp `1200×675` shareable editorial darkroom Safe-Zone & 6-Platform Grade report card PNG locally in browser RAM.
-   - Click the top **`100% LOCAL`** badge anytime to inspect live `PerformanceObserver` zero-upload telemetry (`Uploaded Bytes: 0 B · External Requests: 0`) + Airplane Mode verification tip.
+   - The network panel counts cross-origin resources observed by the browser. It cannot measure upload bytes. Files are processed locally.
    - Open [xixihhhh.github.io/thumblab](https://xixihhhh.github.io/thumblab/) on desktop or phone — automatic browser language detection (`EN / 中文`), touch-friendly swipeable 6-platform bar on mobile, and offline PWA Service Worker install.
 
 ---

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PNG } from 'pngjs';
@@ -140,7 +141,9 @@ const precacheList = [
   ...Array.from(entryAssetSet).sort(),
 ];
 
-const swSource = `const CACHE_NAME = 'thumblab-v0.3.0';
+const buildId = createHash('sha256').update(indexHtml).digest('hex').slice(0, 12);
+const swSource = `const CACHE_PREFIX = 'thumblab-';
+const CACHE_NAME = 'thumblab-v0.3.0-${buildId}';
 const PRECACHE_URLS = ${JSON.stringify(precacheList, null, 2)};
 
 self.addEventListener('install', (event) => {
@@ -153,7 +156,12 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -163,57 +171,44 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const scope = new URL(self.registration.scope);
+  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
 
-  // Navigation requests ONLY may fall back to cached app shell (./index.html)
+  // Never store a deep link, error page or query result over the installed shell.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((resp) => {
-          if (resp && resp.ok && resp.type === 'basic') {
-            const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
-          }
-          return resp;
-        })
-        .catch(() =>
-          caches.match('./index.html').then(
-            (cached) =>
-              cached ||
-              new Response('Offline — ThumbLab cached shell unavailable.', {
-                status: 503,
-                statusText: 'Service Unavailable',
-                headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-              }),
-          ),
-        ),
+      fetch(request).catch(async () => {
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match('./index.html')) || offline();
+      })
     );
     return;
   }
 
-  // Non-navigation assets: cache-first, NEVER fall back to index.html (return clean 503 offline)
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
-        .then((resp) => {
-          if (resp && resp.status === 200 && resp.type === 'basic') {
-            const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return resp;
-        })
-        .catch(
-          () =>
-            new Response('Offline asset unavailable', {
-              status: 503,
-              statusText: 'Service Unavailable',
-              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-            }),
-        );
-    }),
-  );
+  // Match this app's cache only. A missing asset must never receive HTML.
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const hit = await cache.match(request);
+    if (hit) return hit;
+    try {
+      const response = await fetch(request);
+      if (response.status === 200 && response.type === 'basic' && !response.redirected && !url.search) {
+        await cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    } catch {
+      return offline();
+    }
+  })());
 });
+
+function offline() {
+  return new Response('Unavailable offline', {
+    status: 503,
+    statusText: 'Service Unavailable',
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}
 `;
 fs.writeFileSync(path.join(docsDir, 'sw.js'), swSource, 'utf8');
 
@@ -258,7 +253,7 @@ fs.writeFileSync(
 - Instant Global Ctrl+V / Cmd+V Clipboard Image Paste & Pure-Local Lazy-Loaded iPhone .HEIC/.HEIF Decoding (zero external CDN, zero cloud upload).
 - Built-in Multi-Ratio Cover Composer with local video sharpness-peak frame extraction and 1-click 16:9 + 3:4 + 9:16 PNG export.
 - 1-Click Shareable Mobile/Desktop Safe-Zone Report PNG Export (\`Export Audit Card PNG\`) + touch-friendly 6-platform swipeable mobile rail (\`390×844\`).
-- Interactive Live Zero-Upload Privacy Audit Popover (\`PerformanceObserver\`: \`Uploaded Bytes: 0 B · External Requests: 0\`) + automatic browser language detection.
+- The network panel counts cross-origin resources observed by the browser. It cannot measure upload bytes. Files are processed locally.
 - CLI: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json\`
 - CLI A/B Compare: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab compare cover-a.png cover-b.png [cover-c.png] --platform all --json\`
 - Stdio MCP Server: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab mcp\` exposing \`audit_thumbnail\`, \`compare_thumbnails\`, and \`render_safezone_report\`.

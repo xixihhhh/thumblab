@@ -16,7 +16,7 @@
 - Instant Global Ctrl+V / Cmd+V Clipboard Image Paste & Pure-Local Lazy-Loaded iPhone .HEIC/.HEIF Decoding (zero external CDN, zero cloud upload).
 - Built-in Multi-Ratio Cover Composer with local video sharpness-peak frame extraction and 1-click 16:9 + 3:4 + 9:16 PNG export.
 - 1-Click Shareable Mobile/Desktop Safe-Zone Report PNG Export (`Export Audit Card PNG`) + touch-friendly 6-platform swipeable mobile rail (`390×844`).
-- Interactive Live Zero-Upload Privacy Audit Popover (`PerformanceObserver`: `Uploaded Bytes: 0 B · External Requests: 0`) + automatic browser language detection.
+- The network panel counts cross-origin resources observed by the browser. It cannot measure upload bytes. Files are processed locally.
 - CLI: `npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json`
 - CLI A/B Compare: `npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab compare cover-a.png cover-b.png [cover-c.png] --platform all --json`
 - Stdio MCP Server: `npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab mcp` exposing `audit_thumbnail`, `compare_thumbnails`, and `render_safezone_report`.
