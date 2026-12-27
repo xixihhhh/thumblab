@@ -5,22 +5,22 @@
     "url": "https://github.com/xixihhhh"
   },
   "metadata": {
-    "description": "100% local-first offline multi-platform thumbnail & cover studio, real feed simulator, and deterministic CTR visual auditor (CLI + MCP).",
-    "version": "0.1.0",
-    "homepage": "https://xixihhhh.github.io/thumblab/",
-    "repository": "https://github.com/xixihhhh/thumblab"
+    "description": "Local thumbnail checks for platform overlays, cropping and small-screen readability.",
+    "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "thumblab",
-      "source": "./skills/thumblab",
+      "source": "./skills",
+      "strict": false,
+      "skills": ["./thumblab"],
       "description": "Audit YouTube, Bilibili, Xiaohongshu, Douyin, TikTok, and WeChat covers deterministically for safe-zone occlusion, 120px squint legibility, and Dark Mode border melt.",
-      "version": "0.1.0",
+      "version": "0.3.0",
       "license": "MIT",
       "mcpServers": {
         "thumblab": {
           "command": "npx",
-          "args": ["-y", "thumblab", "mcp"]
+          "args": ["-y", "--package", "https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz", "thumblab", "mcp"]
         }
       }
     }

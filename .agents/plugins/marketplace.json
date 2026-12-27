@@ -7,13 +7,18 @@
   "plugins": [
     {
       "name": "thumblab",
-      "source": "./skills/thumblab",
-      "description": "Local-first multi-platform thumbnail safe-zone & CTR visual auditor (CLI + stdio MCP + Offline PWA).",
-      "version": "0.1.0",
+      "source": { "source": "local", "path": "./" },
+      "description": "Compare thumbnail crops, readability and platform overlays locally.",
+      "version": "0.3.0",
       "license": "MIT",
-      "mcp": {
-        "command": "npx",
-        "args": ["-y", "thumblab", "mcp"]
+      "category": "Media",
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "skills": "./skills",
+      "mcpServers": {
+        "thumblab": {
+          "command": "npx",
+          "args": ["-y", "--package", "https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz", "thumblab", "mcp"]
+        }
       }
     }
   ]
