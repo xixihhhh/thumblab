@@ -9,7 +9,7 @@
       "name": "thumblab",
       "source": { "source": "local", "path": "./" },
       "description": "Compare thumbnail crops, readability and platform overlays locally.",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "license": "MIT",
       "category": "Media",
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
@@ -17,7 +17,7 @@
       "mcpServers": {
         "thumblab": {
           "command": "npx",
-          "args": ["-y", "--package", "https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz", "thumblab", "mcp"]
+          "args": ["-y", "--package", "https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz", "thumblab", "mcp"]
         }
       }
     }

@@ -43,6 +43,30 @@ describe('CLI image I/O and audit commands', () => {
     expect(decoded.height).toBe(270);
   });
 
+  it.each(['webp', 'avif'])('decodes the synthetic %s cover in the CLI and both MCP inputs', (format) => {
+    const file = path.resolve('tests/fixtures/cover.' + format);
+    const image = readImageFile(file);
+    expect([image.width, image.height]).toEqual([320, 180]);
+    // The fixture has a gold circle on a dark ground. Check actual pixels after decoding.
+    const pixel = (x: number, y: number) => image.data[(y * image.width + x) * 4];
+    expect(pixel(200, 90)).toBeGreaterThan(220);
+    expect(pixel(10, 10)).toBeLessThan(70);
+    expect(decodeBase64Image(encodePngBuffer(image).toString('base64')).data).toEqual(image.data);
+    const result = runCli(['audit', file, '--json']);
+    expect(result.exitCode).toBe(0);
+    const { platforms } = JSON.parse(result.stdout);
+    expect(platforms).toHaveLength(8);
+    expect(platforms[0].squint).toBeDefined();
+    expect(platforms[0].findings.length).toBeGreaterThan(0);
+    const imageBase64 = `data:image/${format};base64,${fs.readFileSync(file).toString('base64')}`;
+    for (const args of [{ imagePath: file }, { imageBase64 }]) {
+      const res = handleMcpRequest({ jsonrpc: '2.0', id: 7, method: 'tools/call',
+        params: { name: 'audit_thumbnail', arguments: args } });
+      const content = (res?.result as { content: Array<{ text: string }> }).content;
+      expect(JSON.parse(content[0].text).platforms).toEqual(platforms);
+    }
+  });
+
   it('prints help and version with exit code 0', () => {
     const help = runCli(['--help']);
     expect(help.exitCode).toBe(0);
@@ -52,7 +76,7 @@ describe('CLI image I/O and audit commands', () => {
 
     const ver = runCli(['--version']);
     expect(ver.exitCode).toBe(0);
-    expect(ver.stdout).toContain('0.3.0');
+    expect(ver.stdout).toContain('0.4.0');
   });
 
   it('audits real PNG files and outputs valid deterministic JSON', () => {

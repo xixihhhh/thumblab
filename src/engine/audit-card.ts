@@ -1,4 +1,5 @@
 import type { AuditReport, PlatformAuditResult, PlatformId } from './types.js';
+import { getPlatformSpec } from './platforms.js';
 import type { Lang } from './privacy-audit.js';
 
 export interface AuditCardSpec {
@@ -94,7 +95,7 @@ export function buildAuditCardSpec(
 
   const platformStrip = report.platforms.map((p) => ({
     id: p.platformId,
-    label: lang === 'zh' ? p.platformNameZh.split(' ')[0] : p.platformName.split(' ')[0],
+    label: lang === 'zh' ? getPlatformSpec(p.platformId).shortNameZh : getPlatformSpec(p.platformId).shortName,
     grade: p.grade,
     score: p.score,
     active: p.platformId === result.platformId,

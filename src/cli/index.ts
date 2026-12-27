@@ -35,10 +35,10 @@ export interface CliResult {
 const HELP_TEXT = `ThumbLab v${ENGINE_VERSION} — 100% Local-First Multi-Platform Thumbnail & CTR Visual Auditor
 
 Usage:
-  thumblab audit <image.png|jpg> [options]
+  thumblab audit <image.png|jpg|webp|avif> [options]
   thumblab audit --sample <before|after|xhs> [options]
   thumblab compare <coverA> <coverB> [coverC] [options]
-  thumblab render <image.png|jpg> --platform <id> --out <file.png|file.svg>
+  thumblab render <image.png|jpg|webp|avif> --platform <id> --out <file.png|file.svg>
   thumblab mcp
 
 Options (audit):
@@ -51,9 +51,9 @@ Options (audit):
   --sample <preset>     Audit a built-in demo cover (before, after, xhs)
 
 Options (compare):
-  <coverA> <coverB> [coverC]  2 or 3 local PNG/JPEG files (or sample:before / sample:after / sample:xhs)
+  <coverA> <coverB> [coverC]  2 or 3 local PNG/JPEG/WebP/AVIF files (or sample:before / sample:after / sample:xhs)
   --samples <a,b[,c]>   Compare built-in demo presets without files (e.g. before,after,xhs)
-  --platform <list>     Single platform or comma-separated list (default: all 6 simultaneously)
+  --platform <list>     Single platform or comma-separated list (default: all 8 simultaneously)
   --title <text>        Optional video/post title shared across candidates
   --theme <dark|light>  Feed background mode context (default: dark)
   --json                Output deterministic JSON arena ranking & dimension deltas

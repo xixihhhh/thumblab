@@ -9,7 +9,7 @@ import {
 } from '../src/engine/platforms.js';
 
 describe('Platform safe-zone specifications', () => {
-  it('defines exactly 6 supported creator platforms', () => {
+  it('defines exactly 8 supported creator platforms', () => {
     expect(ALL_PLATFORM_IDS).toEqual([
       'youtube',
       'bilibili',
@@ -17,8 +17,10 @@ describe('Platform safe-zone specifications', () => {
       'douyin',
       'tiktok',
       'wechat',
+      'twitch-vod',
+      'youtube-shorts',
     ]);
-    expect(Object.keys(PLATFORM_SPECS)).toHaveLength(6);
+    expect(Object.keys(PLATFORM_SPECS)).toHaveLength(8);
   });
 
   it.each(ALL_PLATFORM_IDS)(
@@ -42,6 +44,19 @@ describe('Platform safe-zone specifications', () => {
       }
     }
   );
+
+  it('keeps VOD pills on the left and the Shorts caption across the bottom', () => {
+    const vod = getPlatformSpec('twitch-vod');
+    expect(vod.aspectRatio).toBe(16 / 9);
+    const [duration, views] = vod.safeZones.map((zone) => zone.rect);
+    expect(duration.x).toBeLessThan(0.05);
+    expect(duration.y + duration.h).toBeLessThan(0.25);
+    expect(views.x).toBe(duration.x);
+    expect(views.y).toBeGreaterThan(0.75);
+    const shorts = getPlatformSpec('youtube-shorts');
+    expect(shorts.aspectRatio).toBe(9 / 16);
+    expect(shorts.safeZones[0].rect).toEqual({ x: 0, y: 0.72, w: 1, h: 0.28 });
+  });
 
   it('defines WeChat 1:1 center share card secondary crop inside 2.35:1', () => {
     const wx = getPlatformSpec('wechat');

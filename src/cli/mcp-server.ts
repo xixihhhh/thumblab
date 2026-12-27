@@ -44,17 +44,17 @@ export const MCP_TOOLS = [
   {
     name: 'audit_thumbnail',
     description:
-      'Run deterministic 100% local CTR visual audit on a thumbnail image across YouTube, Bilibili, Xiaohongshu, Douyin, TikTok/Reels, and WeChat safe-zones, 120px mobile squint-test legibility, WCAG contrast, and dark/light feed edge blending.',
+      'Run deterministic 100% local CTR visual audit on a thumbnail image across YouTube, Twitch VOD, Shorts Grid, Bilibili, Xiaohongshu, Douyin, TikTok/Reels, and WeChat safe-zones, 120px mobile squint-test legibility, WCAG contrast, and dark/light feed edge blending.',
     inputSchema: {
       type: 'object',
       properties: {
         imagePath: {
           type: 'string',
-          description: 'Absolute or relative path to a local PNG/JPEG thumbnail image.',
+          description: 'Absolute or relative path to a local PNG/JPEG/WebP/AVIF thumbnail image.',
         },
         imageBase64: {
           type: 'string',
-          description: 'Optional base64-encoded PNG/JPEG image (or data URI) if not using imagePath.',
+          description: 'Optional base64-encoded PNG/JPEG/WebP/AVIF image (or data URI) if not using imagePath.',
         },
         sample: {
           type: 'string',
@@ -64,7 +64,7 @@ export const MCP_TOOLS = [
         platforms: {
           type: 'array',
           items: { type: 'string', enum: [...ALL_PLATFORM_IDS] },
-          description: 'Target platforms to audit. Defaults to all 6 platforms.',
+          description: 'Target platforms to audit. Defaults to all 8 platforms.',
         },
         title: {
           type: 'string',
@@ -87,11 +87,11 @@ export const MCP_TOOLS = [
       properties: {
         imagePath: {
           type: 'string',
-          description: 'Path to a local PNG/JPEG thumbnail image.',
+          description: 'Path to a local PNG/JPEG/WebP/AVIF thumbnail image.',
         },
         imageBase64: {
           type: 'string',
-          description: 'Optional base64-encoded PNG/JPEG image.',
+          description: 'Optional base64-encoded PNG/JPEG/WebP/AVIF image.',
         },
         sample: {
           type: 'string',
@@ -119,7 +119,7 @@ export const MCP_TOOLS = [
   {
     name: 'compare_thumbnails',
     description:
-      'Run deterministic A/B or A/B/C head-to-head cover comparison across a single platform or all 6 platforms simultaneously, returning ranked candidates, exact point delta badges, per-dimension wins (Safe-Zone / Squint / WCAG / Dark-Pop), per-platform winners, and the overall WINNER.',
+      'Run deterministic A/B or A/B/C head-to-head cover comparison across a single platform or all 8 platforms simultaneously, returning ranked candidates, exact point delta badges, per-dimension wins (Safe-Zone / Squint / WCAG / Dark-Pop), per-platform winners, and the overall WINNER.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -143,7 +143,7 @@ export const MCP_TOOLS = [
         platforms: {
           type: 'array',
           items: { type: 'string', enum: [...ALL_PLATFORM_IDS] },
-          description: 'Target platforms to evaluate (defaults to all 6 platforms simultaneously).',
+          description: 'Target platforms to evaluate (defaults to all 8 platforms simultaneously).',
         },
         focusPlatform: {
           type: 'string',

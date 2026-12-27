@@ -407,7 +407,7 @@ export const CoverArena: React.FC<CoverArenaProps> = ({
         })}
       </div>
 
-      {/* All 6 Platforms Head-to-Head Matrix */}
+      {/* All 8 Platforms Head-to-Head Matrix */}
       <div className="panel-card">
         <div className="panel-header">
           <div className="panel-title">{t.arenaPlatformMatrix}</div>

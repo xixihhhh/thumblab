@@ -154,7 +154,7 @@ export const AuditWorkbench: React.FC<AuditWorkbenchProps> = ({
                   }}
                 >
                   <span className="sz-tag mono">
-                    {f.occlusionPercent}% · {f.status.toUpperCase()}
+                    {f.occlusionPercent}%<span className="sz-detail"> · {f.status.toUpperCase()}</span>
                   </span>
                 </div>
               ))}
@@ -316,7 +316,7 @@ export const AuditWorkbench: React.FC<AuditWorkbenchProps> = ({
         </div>
       </div>
 
-      {/* All 6 Platforms Score Matrix */}
+      {/* All 8 Platforms Score Matrix */}
       <div className="panel-card">
         <div className="panel-header">
           <div className="panel-title">{t.matrixHeading}</div>

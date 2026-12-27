@@ -42,7 +42,7 @@ describe('ThumbLab v0.2.0 language detection, live privacy audit & shareable Aud
     expect(formatAuditBytes(summary.uploadedBytes)).toBe('0 B');
   });
 
-  it('builds a complete 1200x675 bilingual shareable Audit Card PNG spec across all 6 platforms', () => {
+  it('builds a complete 1200x675 bilingual shareable Audit Card PNG spec across all 8 platforms', () => {
     const img = generateSampleRgba('after-fixed', 640, 360);
     const report = auditThumbnail(img, { lang: 'en', theme: 'dark' });
 
@@ -51,7 +51,7 @@ describe('ThumbLab v0.2.0 language detection, live privacy audit & shareable Aud
     expect(enSpec.height).toBe(675);
     expect(enSpec.fileName).toMatch(/^thumblab-audit-youtube-grade-[sabcd]\.png$/);
     expect(enSpec.metrics).toHaveLength(4);
-    expect(enSpec.platformStrip).toHaveLength(6);
+    expect(enSpec.platformStrip).toHaveLength(8);
     expect(enSpec.platformStrip.filter((p) => p.active)).toHaveLength(1);
     expect(enSpec.findings.length).toBeGreaterThan(0);
 
@@ -63,10 +63,10 @@ describe('ThumbLab v0.2.0 language detection, live privacy audit & shareable Aud
     expect(gradeToTone('D')).toBe('fail');
   });
 
-  it('uses v0.3.0 version and zero-404 GitHub Release tarball URL for npx commands', () => {
-    expect(ENGINE_VERSION).toBe('0.3.0');
+  it('uses v0.4.0 version and zero-404 GitHub Release tarball URL for npx commands', () => {
+    expect(ENGINE_VERSION).toBe('0.4.0');
     expect(THUMBLAB_NPX_BASE).toBe(
-      'npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab',
+      'npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab',
     );
   });
 });

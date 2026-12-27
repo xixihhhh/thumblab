@@ -184,7 +184,8 @@ button {
 
 /* Precision Top Bar */
 .topbar {
-  height: 54px;
+  min-height: 54px;
+  flex-wrap: wrap;
   padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
@@ -514,6 +515,47 @@ button {
   background: #ffffff;
   color: #0f0f0f;
 }
+
+.feed-grid-vod,
+.feed-grid-shorts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+
+.feed-tile { container-type: inline-size; }
+.tile-ui {
+  position: absolute;
+  color: white;
+  font-size: clamp(9px, 4cqw, 14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.18;
+  overflow: hidden;
+  background: rgb(0 0 0 / 78%);
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.vod-progress { background: linear-gradient(90deg, #a970ff 62%, #0007 62%); border-radius: 0; }
+.shorts-menu { font-size: clamp(16px, 10cqw, 28px); border-radius: 50%; }
+.shorts-title {
+  flex-direction: column;
+  justify-content: end;
+  align-items: stretch;
+  gap: 0.3em;
+  padding: 0 6% 6%;
+  background: linear-gradient(transparent, #000d);
+  font-size: clamp(11px, 6.9cqw, 18px);
+  overflow-wrap: anywhere;
+}
+.shorts-title strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.shorts-title span { font-size: 0.88em; }
 
 .feed-grid-yt {
   display: grid;
@@ -894,7 +936,7 @@ button {
 
 .matrix-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -1203,6 +1245,12 @@ button {
   gap: 12px;
 }
 
+@media (min-width: 901px) and (max-width: 1520px) {
+  .topbar { padding-block: 8px; }
+  .mode-tab { padding-inline: 6px; }
+  .topbar-actions { flex-wrap: wrap; max-width: 100%; }
+}
+
 @media (max-width: 1120px) {
   .workspace {
     grid-template-columns: 1fr;
@@ -1238,7 +1286,7 @@ button {
 
 /* ==========================================================================
    v0.2.0 Additions: Live Zero-Upload Privacy Audit Popover, 1-Click Shareable
-   Audit Card PNG Export, Touch-Friendly 6-Platform Swipeable Rail & 390px UX
+   Audit Card PNG Export, Touch-Friendly 8-Platform Swipeable Rail & 390px UX
    ========================================================================== */
 
 .privacy-audit-anchor {
@@ -1371,18 +1419,11 @@ button {
 }
 
 @media (max-width: 900px) {
-  html,
-  body,
-  #root {
-    overflow-x: hidden;
-  }
-
   .app-shell {
     min-height: 100dvh;
     width: 100%;
     max-width: 100vw;
     padding-bottom: 62px;
-    overflow-x: hidden;
   }
 
   .webview-guard-banner {
@@ -1483,7 +1524,6 @@ button {
     display: block;
     min-height: 0;
     width: 100%;
-    overflow-x: hidden;
   }
 
   .workspace[data-mobile-pane='stage'] .inspector-pane {
@@ -1512,7 +1552,7 @@ button {
     gap: 8px;
   }
 
-  /* Crisp touch-friendly 6-platform swipeable horizontal rail on mobile */
+  /* Crisp touch-friendly 8-platform swipeable horizontal rail on mobile */
   .platform-strip {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1607,7 +1647,21 @@ button {
     border-top: 1px solid var(--hairline);
   }
 
+  .feed-grid-vod { grid-template-columns: minmax(0, 1fr); }
+  .feed-grid-shorts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel-header { flex-wrap: wrap; }
+  .panel-header .pill-group { flex-shrink: 0; }
+  .sz-tag { font-size: 9px; padding-inline: 2px; }
+  .sz-detail { display: none; }
+  .sz-box { padding-inline: 0; justify-content: center; }
+  .stage-pane, .inspector-pane, .topbar-actions, .vision-bar, .vision-pills {
+    min-width: 0;
+    max-width: 100%;
+  }
   .mobile-nav-btn {
+    min-width: 0;
+    padding-inline: 2px;
+    overflow-wrap: anywhere;
     min-height: 48px;
     border-radius: 6px;
     border: 1px solid var(--hairline);

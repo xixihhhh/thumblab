@@ -261,11 +261,12 @@ export async function renderAuditCardPngBlob(
     curY += 40;
   }
 
-  // Bottom 6-platform strip
+  // Bottom 8-platform strip
   const stripY = 550;
   const stripGap = 10;
   const totalStripW = spec.width - 72;
-  const cellW = (totalStripW - stripGap * 5) / 6;
+  const count = spec.platformStrip.length;
+  const cellW = (totalStripW - stripGap * (count - 1)) / count;
 
   spec.platformStrip.forEach((cell, idx) => {
     const cx = 36 + idx * (cellW + stripGap);

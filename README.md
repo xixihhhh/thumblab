@@ -16,7 +16,7 @@
   <a href="https://github.com/xixihhhh/thumblab/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/thumblab/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/license-MIT-111113.svg" alt="MIT License" />
   <img src="https://img.shields.io/badge/offline-100%25%20local%20RAM-22C55E.svg" alt="100% Local" />
-  <img src="https://img.shields.io/badge/platforms-6%20feeds-EF4444.svg" alt="6 Platforms" />
+  <img src="https://img.shields.io/badge/platforms-8%20feeds-EF4444.svg" alt="8 Platforms" />
 </p>
 
 <p align="center">
@@ -33,7 +33,9 @@ Creators routinely lose clicks because key headline text falls behind YouTube's 
 
 ### Core Capabilities
 
-1. **6-Platform Real Feed & Official Safe-Zone Simulator**
+1. **8 Feed & Safe-Zone Simulations**
+   - **Twitch VOD** (`twitch-vod`, 16:9, top-left duration, lower-left views and watch progress)
+   - **YouTube Shorts Grid** (`youtube-shorts`, 9:16, overflow menu and a bottom title/views scrim)
    - **YouTube Home Feed** (`16:9` Desktop + Mobile, Dark & Light, duration badge + hover actions + progress bar)
    - **Bilibili 2-Column Feed** (`16:10`, bottom play/danmaku/duration strip + top-right tag + 2-line title clamp)
    - **Xiaohongshu Waterfall** (`3:4`, top-right video/carousel badge + bottom seam + author/like bar)
@@ -53,15 +55,15 @@ Creators routinely lose clicks because key headline text falls behind YouTube's 
    - Drag/zoom framing, studio rim glow, anti-dark-mode-melt border, vignette, background depth blur, 5 editorial 2026 title presets, callout badge/arrow, and **1-click export `16:9` + `3:4` + `9:16` PNG pack**.
 
 4. **A/B/C Head-to-Head Cover Arena Mode & 1-Click `1200×675` Battle Verdict Card PNG**
-   - Drop or `Cmd+V` paste 2–3 candidate covers side-by-side (`A`, `B`, optional `C`), score every candidate on a selected platform or all 6 platforms simultaneously, rank them with exact delta badges (`+14 pts vs B`), highlight per-dimension wins (Safe-Zone / Squint / WCAG / Dark-Melt), award a crisp **WINNER** badge, and export a shareable **`1200×675` A/B Battle Verdict Card PNG**.
+   - Drop or `Cmd+V` paste 2–3 candidate covers side-by-side (`A`, `B`, optional `C`), score every candidate on a selected platform or all 8 platforms simultaneously, rank them with exact delta badges (`+14 pts vs B`), highlight per-dimension wins (Safe-Zone / Squint / WCAG / Dark-Melt), award a crisp **WINNER** badge, and export a shareable **`1200×675` A/B Battle Verdict Card PNG**.
 
 5. **Pro Vision Inspector: Grayscale Luminance Value + Color-Blindness Simulator**
    - Toggle live preview between **`Normal / Grayscale (Rec.709) / Deuteranopia / Protanopia / Tritanopia`** directly inside the Feed Simulator & Squint Lab using colorimetrically faithful linear-RGB Viénot/Brettel matrices.
 
 6. **1-Click Shareable Audit Card PNG, Browser network activity & Mobile 390px UX**
-   - Click **Export Audit Card PNG** in the CTR Inspector to render a crisp `1200×675` shareable editorial darkroom Safe-Zone & 6-Platform Grade report card PNG locally in browser RAM.
+   - Click **Export Audit Card PNG** in the CTR Inspector to render a crisp `1200×675` shareable editorial darkroom Safe-Zone & 8-Platform Grade report card PNG locally in browser RAM.
    - The network panel counts cross-origin resources observed by the browser. It cannot measure upload bytes. Files are processed locally.
-   - Open [xixihhhh.github.io/thumblab](https://xixihhhh.github.io/thumblab/) on desktop or phone — automatic browser language detection (`EN / 中文`), touch-friendly swipeable 6-platform bar on mobile, and offline PWA Service Worker install.
+   - Open [xixihhhh.github.io/thumblab](https://xixihhhh.github.io/thumblab/) on desktop or phone — automatic browser language detection (`EN / 中文`), touch-friendly swipeable 8-platform bar on mobile, and offline PWA Service Worker install.
 
 ---
 
@@ -82,29 +84,32 @@ Creators routinely lose clicks because key headline text falls behind YouTube's 
 ### CLI (CI / Batch / Local Terminal)
 
 ```bash
-# Audit a local cover across YouTube, Bilibili, Xiaohongshu, and Douyin
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin
+# Audit a local cover across YouTube, Twitch VOD, Shorts Grid, Bilibili, Xiaohongshu, and Douyin
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin
 
-# Head-to-head A/B or A/B/C cover comparison across all 6 platforms (or one platform)
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab compare cover-a.png cover-b.png [cover-c.png] --platform all
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab compare --samples before,after --platform youtube --json
+# CLI and MCP read WebP, AVIF, PNG and JPEG locally. Bundled WASM codecs need no native build.
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab audit cover.webp --platform twitch-vod,youtube-shorts --json
+
+# Head-to-head A/B or A/B/C cover comparison across all 8 platforms (or one platform)
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab compare cover-a.png cover-b.png [cover-c.png] --platform all
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab compare --samples before,after --platform youtube --json
 
 # Machine-readable JSON + CI quality gate (exits 1 on failure)
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab audit cover.png --platform youtube,tiktok --min-score 80 --fail-on-occlusion --json
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab audit cover.png --platform youtube,tiktok --min-score 80 --fail-on-occlusion --json
 
 # Try immediately with built-in demo covers (zero assets required)
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab audit --sample before --platform youtube,bilibili
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab audit --sample after --platform all
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab audit --sample before --platform youtube,bilibili
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab audit --sample after --platform all
 
 # Export visual safe-zone overlay diagnostics (PNG or SVG)
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab render cover.png --platform youtube --out yt-safezone.png
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz thumblab render cover.png --platform wechat --out wechat-safezone.svg
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab render cover.png --platform youtube --out yt-safezone.png
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab render cover.png --platform wechat --out wechat-safezone.svg
 ```
 
 ### Stdio MCP Server (Claude Code / Cursor / Codex / Antigravity)
 
 ThumbLab ships a built-in zero-dependency stdio JSON-RPC 2.0 MCP server (`thumblab mcp`) exposing:
-- `audit_thumbnail` — deterministic 6-platform CTR & safe-zone JSON report from local file path, base64, or built-in sample
+- `audit_thumbnail` — deterministic 8-platform CTR & safe-zone JSON report from local file path, base64, or built-in sample
 - `compare_thumbnails` — deterministic A/B or A/B/C head-to-head ranking, exact point deltas, per-dimension wins, and per-platform winners
 - `render_safezone_report` — renders SVG, PNG, or Markdown safe-zone diagnostic report
 
@@ -116,7 +121,7 @@ ThumbLab ships a built-in zero-dependency stdio JSON-RPC 2.0 MCP server (`thumbl
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz",
+        "https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz",
         "thumblab",
         "mcp"
       ]
@@ -133,7 +138,7 @@ ThumbLab ships a built-in zero-dependency stdio JSON-RPC 2.0 MCP server (`thumbl
 | :--- | :---: | :---: | :---: | :---: |
 | 100% Local / Zero Cloud Upload | ✅ | ❌ | ❌ | ❌ |
 | Offline Installable PWA | ✅ | ❌ | ❌ | ❌ |
-| 6 Platforms (YT/Bili/XHS/Douyin/TT/WeChat) | ✅ | YT only | YT only | YT only |
+| 8 Platforms (YT/Bili/XHS/Douyin/TT/WeChat/Twitch/Shorts) | ✅ | YT only | YT only | YT only |
 | Deterministic Safe-Zone Occlusion `%` | ✅ | ❌ | ❌ | Visual only |
 | 120px Mobile Squint & Dark-Melt Audit | ✅ | ❌ | ❌ | ❌ |
 | CLI + Stdio MCP Server | ✅ | ❌ | ❌ | ❌ |

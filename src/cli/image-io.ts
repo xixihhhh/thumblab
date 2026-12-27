@@ -1,8 +1,31 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import initWebp from '@jsquash/webp/codec/dec/webp_dec.js';
+import initAvif from '@jsquash/avif/codec/dec/avif_dec.js';
 import { PNG } from 'pngjs';
 import jpeg from 'jpeg-js';
 import { generateSampleRgba, type SamplePresetId } from '../engine/samples.js';
 import type { RgbaImage } from '../engine/types.js';
+
+// Load the shipped binaries directly from disk. Emscripten otherwise tries
+// fetch(file://…), which fails offline under Node. The sync CLI and MCP
+// share one initialized instance per codec.
+const resolve = createRequire(import.meta.url).resolve;
+const binary = (id: string) => ({ wasmBinary: fs.readFileSync(resolve(id)) });
+const [webp, avif] = await Promise.all([
+  initWebp(binary('@jsquash/webp/codec/dec/webp_dec.wasm')),
+  initAvif(binary('@jsquash/avif/codec/dec/avif_dec.wasm')),
+]);
+
+function isAvif(buf: Buffer): boolean {
+  if (buf.length < 16 || buf.toString('ascii', 4, 8) !== 'ftyp') return false;
+  // Some encoders use mif1 as the major brand and avif as a compatible brand.
+  const end = Math.min(buf.length, buf.readUInt32BE(0));
+  for (let offset = 8; offset + 4 <= end; offset += 4) {
+    if (offset !== 12 && ['avif', 'avis'].includes(buf.toString('ascii', offset, offset + 4))) return true;
+  }
+  return false;
+}
 
 export function decodeImageBuffer(buf: Buffer): RgbaImage {
   // PNG magic header: 89 50 4E 47 0D 0A 1A 0A
@@ -31,7 +54,18 @@ export function decodeImageBuffer(buf: Buffer): RgbaImage {
     };
   }
 
-  throw new Error('Unsupported image format. Please provide a PNG or JPEG image.');
+  const isWebp = buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP';
+  if (isWebp || isAvif(buf)) {
+    // Buffer views may be slices of a shared Node slab. Pass only the file bytes.
+    const bytes = Uint8Array.from(buf);
+    const image = isWebp ? webp.decode(bytes) : avif.decode(bytes, 8);
+    if (!image || !image.width || !image.height || image.data.length !== image.width * image.height * 4) {
+      throw new Error(`Could not decode this ${isWebp ? 'WebP' : 'AVIF'} image.`);
+    }
+    return { width: image.width, height: image.height, data: new Uint8ClampedArray(image.data) };
+  }
+
+  throw new Error('Unsupported image format. Please provide PNG, JPEG, WebP or AVIF.');
 }
 
 export function readImageFile(filePath: string): RgbaImage {

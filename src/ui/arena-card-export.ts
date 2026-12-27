@@ -258,7 +258,7 @@ export async function renderArenaVerdictCardPngBlob(
     }
   });
 
-  // Bottom 6-Platform Head-to-Head Strip
+  // Bottom 8-Platform Head-to-Head Strip
   const stripY = 562;
   const stripGap = 10;
   const pCount = Math.max(1, spec.platformWinners.length);

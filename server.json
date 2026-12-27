@@ -3,16 +3,16 @@
   "name": "io.github.xixihhhh/thumblab",
   "title": "ThumbLab",
   "description": "Audit and compare thumbnail crops, legibility and safe zones on multiple platforms locally.",
-  "version": "0.3.0",
-  "websiteUrl": "https://github.com/xixihhhh/thumblab/blob/v0.3.0/README.md#cli--mcp-usage",
+  "version": "0.4.0",
+  "websiteUrl": "https://github.com/xixihhhh/thumblab/blob/v0.4.0/README.md#cli--mcp-usage",
   "repository": {
     "url": "https://github.com/xixihhhh/thumblab",
     "source": "github"
   },
   "_meta": {
     "io.modelcontextprotocol.registry/publisher-provided": {
-      "releaseUrl": "https://github.com/xixihhhh/thumblab/releases/download/v0.3.0/thumblab-0.3.0.tgz",
-      "sha256": "8c9e24d02c392351f60ea54d9150684ec15ebe18994e176617a11c39676e104a",
+      "releaseUrl": "https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz",
+      "sha256": "04a2de38006776c3ae62edf43ee17e0459a62b0de780b75609d05afbb54b5b77",
       "localCommand": {
         "command": "thumblab",
         "args": [

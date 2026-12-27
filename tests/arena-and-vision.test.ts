@@ -45,7 +45,7 @@ afterAll(() => {
 });
 
 describe('ThumbLab v0.3.0 A/B/C Head-to-Head Cover Arena Engine', () => {
-  it('ranks A vs B deterministically across all 6 platforms with exact delta badges & per-dimension wins', () => {
+  it('ranks A vs B deterministically across all 8 platforms with exact delta badges & per-dimension wins', () => {
     const imgA = generateSampleRgba('before-cluttered', 480, 270);
     const imgB = generateSampleRgba('after-fixed', 480, 270);
 
@@ -58,7 +58,7 @@ describe('ThumbLab v0.3.0 A/B/C Head-to-Head Cover Arena Engine', () => {
     );
 
     expect(res.scope).toBe('all');
-    expect(res.platforms).toHaveLength(6);
+    expect(res.platforms).toHaveLength(8);
     expect(res.winnerId).toBe('B');
     expect(res.runnerUpId).toBe('A');
     expect(res.isTie).toBe(false);
@@ -71,7 +71,7 @@ describe('ThumbLab v0.3.0 A/B/C Head-to-Head Cover Arena Engine', () => {
     expect(res.ranked[0].deltaLabelZh).toContain(`+${res.ranked[0].deltaPoints}`);
     expect(res.ranked[1].deltaPoints).toBe(-res.ranked[0].deltaPoints);
     expect(res.ranked[0].dimensionWins.length).toBeGreaterThan(0);
-    expect(res.platformWinners).toHaveLength(6);
+    expect(res.platformWinners).toHaveLength(8);
   });
 
   it('supports 3-way A/B/C battles on a single platform and builds a 1200x675 Verdict Card spec', () => {
@@ -258,6 +258,6 @@ describe('ThumbLab v0.3.0 CLI `compare` & MCP `compare_thumbnails`', () => {
     expect(comparison.ranked).toHaveLength(3);
     expect(comparison.ranked[2].id).toBe('A');
     expect(comparison.ranked[0].score).toBeGreaterThan(comparison.ranked[2].score);
-    expect(comparison.platformWinners).toHaveLength(6);
+    expect(comparison.platformWinners).toHaveLength(8);
   });
 });

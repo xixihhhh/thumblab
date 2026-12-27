@@ -31,7 +31,7 @@ export interface ArenaCandidateInput {
 }
 
 export interface ArenaCompareOptions {
-  /** Platforms to audit. Defaults to all 6 platforms. */
+  /** Platforms to audit. Defaults to all 8 platforms. */
   platforms?: PlatformId[];
   /**
    * Ranking scope: a single PlatformId (e.g. 'youtube') or 'all' (all selected platforms simultaneously).
@@ -207,7 +207,7 @@ function computeScopeMetrics(
 
 /**
  * Deterministic A/B or A/B/C Head-to-Head Cover Arena evaluator.
- * Scores 2-3 candidates across a single platform or all 6 platforms simultaneously,
+ * Scores 2-3 candidates across a single platform or all 8 platforms simultaneously,
  * ranks them with exact delta badges, highlights per-dimension wins, and awards WINNER.
  */
 export function compareThumbnails(

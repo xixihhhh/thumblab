@@ -7,9 +7,70 @@ export const ALL_PLATFORM_IDS: readonly PlatformId[] = [
   'douyin',
   'tiktok',
   'wechat',
+  'twitch-vod',
+  'youtube-shorts',
 ] as const;
 
 export const PLATFORM_SPECS: Record<PlatformId, PlatformSpec> = {
+  'twitch-vod': {
+    id: 'twitch-vod',
+    name: 'Twitch VOD Library', nameZh: 'Twitch 直播回放',
+    shortName: 'Twitch VOD', shortNameZh: 'Twitch 回放',
+    aspectRatio: 16 / 9, ratioLabel: '16:9',
+    exportSize: { width: 1280, height: 720 },
+    maxTitleCharsEn: 48, maxTitleCharsZh: 24, titleLines: 2,
+    feedColumnsDesktop: 3, feedColumnsMobile: 1,
+    defaultDarkBg: '#0E0E10', defaultLightBg: '#F7F7F8',
+    safeZones: [
+      {
+        id: 'vod-duration', label: 'VOD duration', labelZh: '左上角回放时长',
+        description: 'Leave room for the hours, minutes and seconds at the top left.',
+        descriptionZh: '左上角会显示完整回放时长，标题和标志要避开。',
+        severity: 'critical', rect: { x: 0.025, y: 0.045, w: 0.26, h: 0.145 },
+        warnThreshold: 14, failThreshold: 24,
+      },
+      {
+        id: 'vod-views', label: 'Viewer count', labelZh: '左下角观看数',
+        description: 'The view count covers the bottom-left corner of the replay.',
+        descriptionZh: '左下角观看次数会遮挡小字。',
+        severity: 'critical', rect: { x: 0.025, y: 0.81, w: 0.32, h: 0.145 },
+        warnThreshold: 14, failThreshold: 24,
+      },
+      {
+        id: 'vod-progress', label: 'Watch progress', labelZh: '底部进度条',
+        description: 'Playback progress overlaps the bottom edge.',
+        descriptionZh: '底边会显示播放进度。',
+        severity: 'info', rect: { x: 0, y: 0.97, w: 1, h: 0.03 },
+        warnThreshold: 28, failThreshold: 45,
+      },
+    ],
+  },
+  'youtube-shorts': {
+    id: 'youtube-shorts',
+    name: 'YouTube Shorts Grid', nameZh: 'YouTube Shorts 网格',
+    shortName: 'Shorts Grid', shortNameZh: 'Shorts 网格',
+    aspectRatio: 9 / 16, ratioLabel: '9:16',
+    exportSize: { width: 1080, height: 1920 },
+    maxTitleCharsEn: 40, maxTitleCharsZh: 20, titleLines: 2,
+    feedColumnsDesktop: 3, feedColumnsMobile: 2,
+    defaultDarkBg: '#0F0F0F', defaultLightBg: '#FFFFFF',
+    safeZones: [
+      {
+        id: 'shorts-title', label: 'Shorts title and views', labelZh: '底部标题与观看数',
+        description: 'Two title lines and views share the dark gradient at the foot of the tile.',
+        descriptionZh: '网格底部渐变区叠加两行标题和观看次数。',
+        severity: 'critical', rect: { x: 0, y: 0.72, w: 1, h: 0.28 },
+        warnThreshold: 14, failThreshold: 24,
+      },
+      {
+        id: 'shorts-menu', label: 'More options', labelZh: '右上角菜单',
+        description: 'Keep the upper-right menu clear of important details.',
+        descriptionZh: '避开右上角的更多操作按钮。',
+        severity: 'warning', rect: { x: 0.8, y: 0.025, w: 0.17, h: 0.105 },
+        warnThreshold: 18, failThreshold: 30,
+      },
+    ],
+  },
   youtube: {
     id: 'youtube',
     name: 'YouTube Home Feed',

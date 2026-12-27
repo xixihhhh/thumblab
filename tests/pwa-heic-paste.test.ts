@@ -59,9 +59,9 @@ describe('ThumbLab pure-local lazy HEIC/HEIF decoding', () => {
     expect(decoded.image.data[0]).toBeGreaterThan(220);
     expect(decoded.image.data[3]).toBe(255);
 
-    // Pipe decoded HEIC directly into ThumbLab 6-platform CTR auditor
+    // Pipe decoded HEIC directly into ThumbLab 8-platform CTR auditor
     const report = auditThumbnail(decoded.image, { lang: 'en', theme: 'dark' });
-    expect(report.platforms).toHaveLength(6);
+    expect(report.platforms).toHaveLength(8);
     expect(report.overallScore).toBeGreaterThanOrEqual(0);
     expect(report.overallScore).toBeLessThanOrEqual(100);
   });

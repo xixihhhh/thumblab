@@ -49,6 +49,18 @@ function paintDenseStripes(img: RgbaImage, rect: RectNorm): void {
 }
 
 describe('Deterministic CTR Visual Auditor', () => {
+  it.each(['twitch-vod', 'youtube-shorts'] as const)('checks each %s overlay independently', (id) => {
+    const spec = getPlatformSpec(id);
+    for (const zone of spec.safeZones) {
+      const image = createCleanStudioBase(480, Math.round(480 / spec.aspectRatio));
+      const measure = () => auditPlatform(image, id).findings.find(f => f.zoneId === zone.id)!;
+      const baseline = measure().occlusionPercent;
+      paintDenseStripes(image, zone.rect);
+      expect(measure().occlusionPercent).toBeGreaterThan(baseline);
+      expect(measure().occlusionPercent).toBeGreaterThanOrEqual(zone.failThreshold);
+    }
+  });
+
   it('maps scores to S/A/B/C/D grades deterministically', () => {
     expect(scoreToGrade(95)).toBe('S');
     expect(scoreToGrade(85)).toBe('A');

@@ -4,7 +4,9 @@ export type PlatformId =
   | 'xiaohongshu'
   | 'douyin'
   | 'tiktok'
-  | 'wechat';
+  | 'wechat'
+  | 'twitch-vod'
+  | 'youtube-shorts';
 
 export type FeedTheme = 'dark' | 'light';
 

@@ -2,6 +2,12 @@
 
 All notable changes to **ThumbLab (封测实验室)** are documented in this file.
 
+## [0.4.0] - 2026-12-27
+
+- Simulate Twitch VOD and YouTube Shorts Grid, with matching safe zones in the feed, auditor, comparison and exported scorecards.
+- Decode local WebP and AVIF files in the CLI and MCP with packaged WebAssembly, including base64 inputs.
+- Fit the mobile audit controls and labels to narrow screens and make the eight-feed report strip responsive.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

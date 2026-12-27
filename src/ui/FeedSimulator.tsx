@@ -189,6 +189,43 @@ export const FeedSimulator: React.FC<FeedSimulatorProps> = ({
             : undefined
         }
       >
+        {(platform === 'twitch-vod' || platform === 'youtube-shorts') && (
+          <div className={platform === 'twitch-vod' ? 'feed-grid-vod' : 'feed-grid-shorts'}>
+            {feedItems.map((item) => {
+              const peer = item.kind === 'peer' ? item.card : null;
+              const caption = peer
+                ? (lang === 'zh' ? peer.titleZh : peer.titleEn)
+                : titleCheck.preview || t.titlePlaceholder;
+              const views = peer
+                ? (lang === 'zh' ? peer.viewsZh : peer.viewsEn)
+                : (lang === 'zh' ? '1.2万次观看' : '12K views');
+              return (
+                <article key={peer?.id ?? 'candidate'} className={peer ? 'feed-card' : 'feed-card candidate-card'}>
+                  <div className={`thumb-box feed-tile ${peer ? '' : outlineClass}`} style={{ aspectRatio: spec.aspectRatio }}>
+                    {peer ? <PeerThumb card={peer} aspect={spec.aspectRatio} /> :
+                      <img src={coverUrl} alt={t.yourCoverTag} className="thumb-media" />}
+                    {/* Use the same normalized rectangles for the simulation and the auditor. */}
+                    {spec.safeZones.map(({ id, rect }) => (
+                      <div key={id} className={`tile-ui ${id}`} style={{
+                        left: `${rect.x * 100}%`, top: `${rect.y * 100}%`,
+                        width: `${rect.w * 100}%`, height: `${rect.h * 100}%`,
+                      }}>
+                        {id === 'vod-duration' && (peer?.duration ?? '2:14:28')}
+                        {id === 'vod-views' && views}
+                        {id === 'shorts-title' && <><strong>{caption}</strong><span>{views}</span></>}
+                        {id === 'shorts-menu' && '⋮'}
+                      </div>
+                    ))}
+                    {!peer && showSafeZones && <SafeZoneOverlayLayer result={currentAudit} />}
+                  </div>
+                  {platform === 'twitch-vod' && <div className="card-title">{caption}</div>}
+                  {!peer && <div className="card-sub">{t.yourCoverTag} · {currentAudit.grade} ({currentAudit.score})</div>}
+                </article>
+              );
+            })}
+          </div>
+        )}
+
         {/* YouTube Home Feed (16:9) */}
         {platform === 'youtube' && (
           <div className="feed-grid-yt">

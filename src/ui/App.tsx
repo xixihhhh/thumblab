@@ -193,8 +193,8 @@ export const App: React.FC = () => {
   const [sourceMedia, setSourceMedia] = useState<HTMLImageElement | HTMLCanvasElement | null>(null);
   const [title, setTitle] = useState<string>(
     init.lang === 'zh'
-      ? '实测 6 大平台封面安全区：为什么你的高赞视频总被角标挡住关键信息？'
-      : 'I Audited 6 Platform Cover Safe-Zones: Why Your Best Thumbnail Loses Clicks'
+      ? '实测 8 大平台封面安全区：为什么你的高赞视频总被角标挡住关键信息？'
+      : 'I Audited 8 Platform Cover Safe-Zones: Why Your Best Thumbnail Loses Clicks'
   );
   const [peerCards, setPeerCards] = useState<PeerCard[]>(PEER_FEED_CARDS);
   const [candidateSlot, setCandidateSlot] = useState<number>(1);
@@ -275,7 +275,7 @@ export const App: React.FC = () => {
     });
   }, []);
 
-  // Re-run deterministic 6-platform CTR audit whenever cover or title changes
+  // Re-run deterministic 8-platform CTR audit whenever cover or title changes
   const auditReport = useMemo(
     () => auditThumbnail(coverRgba, { title, theme: feedTheme, lang }),
     [coverRgba, title, feedTheme, lang]
@@ -308,8 +308,8 @@ export const App: React.FC = () => {
     localStorage.setItem('thumblab-lang', next);
     setTitle(
       next === 'zh'
-        ? '实测 6 大平台封面安全区：为什么你的高赞视频总被角标挡住关键信息？'
-        : 'I Audited 6 Platform Cover Safe-Zones: Why Your Best Thumbnail Loses Clicks'
+        ? '实测 8 大平台封面安全区：为什么你的高赞视频总被角标挡住关键信息？'
+        : 'I Audited 8 Platform Cover Safe-Zones: Why Your Best Thumbnail Loses Clicks'
     );
     if (activeSample !== 'custom') {
       loadSample(activeSample, next);
