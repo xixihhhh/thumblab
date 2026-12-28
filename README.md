@@ -1,8 +1,8 @@
 # ThumbLab (封测实验室)
 
 <p align="center">
-  <strong>100% Local-First Offline Multi-Platform Thumbnail &amp; Cover Studio, Real Feed Simulator, and Deterministic CTR Visual Auditor.</strong><br/>
-  Zero cloud uploads · Zero subscriptions · Free open-source alternative to Pikzels ($14–$40/mo), 1of10 ($19–$89/mo), and ThumbsUp.
+  <strong>Layout &amp; Safe-Zone Check · Preview your thumbnail in eight simulated feeds.</strong><br/>
+  Scores are layout heuristics for occlusion, readability and contrast. They do not predict impressions, click-through rate (CTR) or gains in clicks.
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 
 ## Why ThumbLab?
 
-Creators routinely lose clicks because key headline text falls behind YouTube's duration badge, Bilibili's bottom stats strip, TikTok's right action rail, or dark borders melt invisibly into Dark Mode feeds.
+Check whether a duration badge covers your headline, a platform crops your subject, or a dark border disappears into the feed.
 
 **ThumbLab** runs a pure deterministic computer-vision engine directly in your browser RAM (or Node.js CLI / stdio MCP) — **no images or videos ever leave your machine**.
 
@@ -42,13 +42,13 @@ Creators routinely lose clicks because key headline text falls behind YouTube's 
    - **Douyin Profile 3-Column Grid** (`3:4` crop + bottom-left heart/like badge + top-left pinned tag)
    - **TikTok / Reels / Shorts** (`9:16` full-screen phone frame with right action rail + lower 23% caption/audio dead zone)
    - **WeChat Official Account Dual Cover** (`2.35:1` headline scrim + center `1:1` share card crop preview)
-   - **Real Competitor Feed Mix**: drops your candidate cover into 8 varied peer creator cards so you instantly judge whether your cover **pops out** or blends in.
+   - **Simulated feed** — Compare your cover with eight sample cards. Their headlines and view counts are fictional.
 
-2. **Deterministic CTR Visual Auditor (Zero Hallucinations)**
+2. **Layout & Safe-Zone Check**
    - **Safe-Zone Occlusion Audit**: Sobel edge & high-frequency stroke density inside every platform dead zone (e.g. `"34% high-contrast detail falls behind YouTube duration badge"`).
    - **120px Mobile Squint-Test**: downsamples to 120px + separable Gaussian blur to score focal contrast (`P95–P05`), subject separation, and Shannon clutter entropy (`0–100`).
    - **WCAG 2.1 Contrast & Border-Melt Detection**: measures foreground/backdrop contrast (`AAA`/`AA`/`FAIL`) plus outer-edge contrast against Dark Mode (`#0F0F0F`) and Light Mode (`#FFFFFF`) feeds.
-   - **Composite Grade (`S/A/B/C/D`) + 1-Click Auto-Fix Suggestions**.
+   - **Layout score (0–100) and grade (`S/A/B/C/D`)** — Use the findings to adjust your cover. A/B/C rankings compare static images without viewer traffic. A point difference is a layout score difference.
 
 3. **Multi-Ratio Cover Composer + Video Sharpness Frame Grabber**
    - Drop a local photo OR drop a local video (`MP4`/`WebM`/`MOV`) — scans candidate frames in RAM and auto-picks the **Laplacian sharpness peak** frame.
@@ -61,7 +61,7 @@ Creators routinely lose clicks because key headline text falls behind YouTube's 
    - Toggle live preview between **`Normal / Grayscale (Rec.709) / Deuteranopia / Protanopia / Tritanopia`** directly inside the Feed Simulator & Squint Lab using colorimetrically faithful linear-RGB Viénot/Brettel matrices.
 
 6. **1-Click Shareable Audit Card PNG, Browser network activity & Mobile 390px UX**
-   - Click **Export Audit Card PNG** in the CTR Inspector to render a crisp `1200×675` shareable editorial darkroom Safe-Zone & 8-Platform Grade report card PNG locally in browser RAM.
+   - Click **Export Audit Card PNG** in the layout inspector to render a crisp `1200×675` shareable editorial darkroom Safe-Zone & 8-Platform Grade report card PNG locally in browser RAM.
    - The network panel counts cross-origin resources observed by the browser. It cannot measure upload bytes. Files are processed locally.
    - Open [xixihhhh.github.io/thumblab](https://xixihhhh.github.io/thumblab/) on desktop or phone — automatic browser language detection (`EN / 中文`), touch-friendly swipeable 8-platform bar on mobile, and offline PWA Service Worker install.
 
@@ -73,13 +73,15 @@ Creators routinely lose clicks because key headline text falls behind YouTube's 
 | :---: | :---: |
 | ![Feed Simulator Before](./docs/assets/shot-1-feed-before.png) | ![Safe-Zone & Squint Auditor](./docs/assets/shot-2-audit-squint.png) |
 
-| After 1-Click Auto-Fix (Grade A+) | Multi-Ratio Cover Composer |
+| After layout changes | Multi-Ratio Cover Composer |
 | :---: | :---: |
 | ![Feed Simulator After](./docs/assets/shot-3-feed-after.png) | ![Cover Composer](./docs/assets/shot-6-composer.png) |
 
 ---
 
 ## CLI & MCP Usage
+
+The v0.4.0 CLI and older screenshots use labels such as `CTR Readiness`. These refer to the layout score. Sample headlines are illustrative. Measure actual impressions and clicks in your platform’s analytics.
 
 ### CLI (CI / Batch / Local Terminal)
 
@@ -109,7 +111,7 @@ npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/t
 ### Stdio MCP Server (Claude Code / Cursor / Codex / Antigravity)
 
 ThumbLab ships a built-in zero-dependency stdio JSON-RPC 2.0 MCP server (`thumblab mcp`) exposing:
-- `audit_thumbnail` — deterministic 8-platform CTR & safe-zone JSON report from local file path, base64, or built-in sample
+- `audit_thumbnail` — eight-platform layout and safe-zone JSON report from local file path, base64, or built-in sample
 - `compare_thumbnails` — deterministic A/B or A/B/C head-to-head ranking, exact point deltas, per-dimension wins, and per-platform winners
 - `render_safezone_report` — renders SVG, PNG, or Markdown safe-zone diagnostic report
 

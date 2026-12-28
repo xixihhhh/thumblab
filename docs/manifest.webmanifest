@@ -1,7 +1,7 @@
 {
-  "name": "ThumbLab — Offline Thumbnail Simulator & CTR Auditor",
+  "name": "ThumbLab — Layout & Safe-Zone Check",
   "short_name": "ThumbLab",
-  "description": "100% local-first offline multi-platform thumbnail & cover studio, real feed simulator, and deterministic CTR visual auditor.",
+  "description": "Offline layout and safe-zone checks for thumbnails. Scores estimate occlusion, readability and contrast. They do not predict impressions or click-through rate (CTR).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

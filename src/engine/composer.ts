@@ -2,7 +2,7 @@ import { scoreFrameSharpness } from './image-ops.js';
 import type { ComposerState, PlatformId, RgbaImage, TitlePresetId } from './types.js';
 
 export const DEFAULT_COMPOSER_STATE: ComposerState = {
-  title: '3× CTR COVER',
+  title: 'COVER LAYOUT',
   subtitle: 'ZERO OCCLUSION · 120PX CLEAR',
   metricValue: '94',
   preset: 'vermilion-stamp',
@@ -35,8 +35,8 @@ export const TITLE_PRESETS: TitlePresetMeta[] = [
     id: 'vermilion-stamp',
     nameEn: 'Signal Stamp',
     nameZh: '朱红信号标',
-    tagEn: 'HIGH CTR',
-    tagZh: '高点击',
+    tagEn: 'BOLD TYPE',
+    tagZh: '粗体字',
   },
   {
     id: 'editorial-stark',
@@ -225,7 +225,7 @@ export function renderStudioDemoToCanvas(
 
     ctx.fillStyle = '#FAFAFA';
     ctx.font = '900 62px Inter, "PingFang SC", sans-serif';
-    ctx.fillText(lang === 'zh' ? '封面提效' : '3× CTR', w * 0.14, h * 0.42);
+    ctx.fillText(lang === 'zh' ? '封面版式' : 'LAYOUT', w * 0.14, h * 0.42);
     ctx.fillStyle = '#F59E0B';
     ctx.font = '800 46px Inter, "PingFang SC", sans-serif';
     ctx.fillText(lang === 'zh' ? '安全区铁律' : 'SAFE ZONE', w * 0.14, h * 0.54);
@@ -271,14 +271,14 @@ export function renderStudioDemoToCanvas(
   ctx.fillRect(cx + 28, cy + 28, 178, 42);
   ctx.fillStyle = '#FAFAFA';
   ctx.font = '800 21px ui-monospace, monospace';
-  ctx.fillText(lang === 'zh' ? '实测通过 · A+' : 'VERIFIED · A+', cx + 44, cy + 56);
+  ctx.fillText(lang === 'zh' ? '版式示例' : 'SAMPLE', cx + 44, cy + 56);
 
   // Bold editorial headline
   ctx.fillStyle = '#09090B';
   ctx.font = '900 84px Inter, "PingFang SC", sans-serif';
-  ctx.fillText(lang === 'zh' ? '3倍' : '3×', cx + 26, cy + 166);
+  ctx.fillText(lang === 'zh' ? '封面' : 'SAFE', cx + 26, cy + 166);
   ctx.font = '900 68px Inter, "PingFang SC", sans-serif';
-  ctx.fillText(lang === 'zh' ? '点击率' : 'CTR', cx + 26, cy + 244);
+  ctx.fillText(lang === 'zh' ? '安全区' : 'ZONE', cx + 26, cy + 244);
 
   // Crisp lens graphic inside focal card
   ctx.beginPath();

@@ -81,8 +81,8 @@ export async function renderAuditCardPngBlob(
   ctx.font = `500 13px ${mono}`;
   ctx.fillText(
     lang === 'zh'
-      ? `安全区 & CTR 体检报告 · ${spec.platformTitle} (${spec.ratioLabel})`
-      : `SAFE-ZONE & CTR AUDIT CARD · ${spec.platformTitle.toUpperCase()} (${spec.ratioLabel})`,
+      ? `版式与安全区检查 · ${spec.platformTitle} (${spec.ratioLabel})`
+      : `LAYOUT & SAFE-ZONE CHECK · ${spec.platformTitle.toUpperCase()} (${spec.ratioLabel})`,
     152,
     45,
   );
@@ -201,7 +201,7 @@ export async function renderAuditCardPngBlob(
   ctx.font = `600 12px ${sans}`;
   ctx.fillText(spec.platformTitle, rightX + 76, rightY + 67);
 
-  const compTxt = `6-PLAT ${spec.overallGrade} · ${spec.overallScore}`;
+  const compTxt = `AVG ${spec.overallGrade} · ${spec.overallScore}`;
   ctx.font = `700 11px ${mono}`;
   const compW = ctx.measureText(compTxt).width + 16;
   drawRoundedRect(ctx, rightX + rightW - 20 - compW, rightY + 22, compW, 24, 4);

@@ -54,12 +54,12 @@ export const InspectorRail: React.FC<InspectorRailProps> = ({
 
   return (
     <aside className="inspector-pane" aria-label={t.inspectorHeading}>
-      {/* Composite CTR Grade Card */}
+      {/* Composite layout grade */}
       <div className="grade-hero">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="panel-title">{t.inspectorHeading}</span>
           <span className="brand-badge mono">
-            6-PLAT {overallGrade} · {overallScore}
+            AVG {overallGrade} · {overallScore}
           </span>
         </div>
 
@@ -105,6 +105,7 @@ export const InspectorRail: React.FC<InspectorRailProps> = ({
           </span>
         </div>
 
+        <div className="panel-sub">{t.overallGrade}</div>
         <div className="meter-list">
           <div className="meter-row">
             <div className="meter-head">

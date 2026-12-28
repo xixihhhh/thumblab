@@ -1,6 +1,6 @@
 # ThumbLab (封测实验室) v0.4.0
 
-> 100% Local-First Offline Multi-Platform Thumbnail & Cover Studio + Real Feed Simulator + A/B/C Head-to-Head Cover Arena + Pro Vision Inspector + Deterministic CTR Visual Auditor.
+> Layout & Safe-Zone Check. Scores are visual heuristics. They do not predict impressions, click-through rate (CTR) or click gains. Sample feeds and A/B/C comparisons use no live audience data.
 
 ## Live Offline PWA
 - https://xixihhhh.github.io/thumblab/
@@ -9,10 +9,10 @@
 - https://github.com/xixihhhh/thumblab (MIT License)
 
 ## Capabilities
-- 8-Platform Real Feed & Safe-Zone Simulator: Twitch VOD (16:9), YouTube Shorts Grid (9:16), YouTube (16:9), Bilibili (16:10), Xiaohongshu (3:4), Douyin (3:4), TikTok/Reels/Shorts (9:16), WeChat Official Account (2.35:1 + 1:1).
+- 8-Platform Feed & Safe-Zone Simulator: Twitch VOD (16:9), YouTube Shorts Grid (9:16), YouTube (16:9), Bilibili (16:10), Xiaohongshu (3:4), Douyin (3:4), TikTok/Reels/Shorts (9:16), WeChat Official Account (2.35:1 + 1:1).
 - A/B/C Head-to-Head Cover Arena Mode: Drop or Cmd+V paste 2–3 covers side-by-side, score across 1 platform or all 8 platforms simultaneously, view exact delta badges (`+14 pts vs B`), per-dimension wins (Safe-Zone / Squint / WCAG / Dark-Melt), WINNER badge, and 1-click export `1200×675` A/B Battle Verdict Card PNG.
 - Pro Vision Inspector: Pure linear-RGB Rec.709 Grayscale Luminance Value + Brettel/Viénot Color-Blindness Simulator (Normal / Grayscale / Deuteranopia / Protanopia / Tritanopia) live inside both Feed Simulator & Squint Lab.
-- Deterministic CTR Visual Auditor: Safe-zone occlusion %, 120px mobile squint-test legibility, WCAG 2.1 contrast, Dark/Light feed border-melt detection, composite S/A/B/C/D grade.
+- Layout & Safe-Zone Check covers safe-zone occlusion %, 120px mobile squint-test legibility, WCAG 2.1 contrast, Dark/Light feed border-melt detection, composite S/A/B/C/D grade.
 - Instant Global Ctrl+V / Cmd+V Clipboard Image Paste & Pure-Local Lazy-Loaded iPhone .HEIC/.HEIF Decoding (zero external CDN, zero cloud upload).
 - Built-in Multi-Ratio Cover Composer with local video sharpness-peak frame extraction and 1-click 16:9 + 3:4 + 9:16 PNG export.
 - 1-Click Shareable Mobile/Desktop Safe-Zone Report PNG Export (`Export Audit Card PNG`) + touch-friendly 8-platform swipeable mobile rail (`390×844`).

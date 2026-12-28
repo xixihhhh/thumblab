@@ -193,10 +193,14 @@ export const App: React.FC = () => {
   const [sourceMedia, setSourceMedia] = useState<HTMLImageElement | HTMLCanvasElement | null>(null);
   const [title, setTitle] = useState<string>(
     init.lang === 'zh'
-      ? '实测 8 大平台封面安全区：为什么你的高赞视频总被角标挡住关键信息？'
-      : 'I Audited 8 Platform Cover Safe-Zones: Why Your Best Thumbnail Loses Clicks'
+      ? '时长角标会挡住标题吗？对比八种信息流里的封面安全区'
+      : 'Will the duration badge cover your headline? A look at eight feed layouts'
   );
-  const [peerCards, setPeerCards] = useState<PeerCard[]>(PEER_FEED_CARDS);
+  const [peerCards, setPeerCards] = useState<PeerCard[]>(() =>
+    PEER_FEED_CARDS.map((card) => card.id === 'peer-3'
+      ? { ...card, titleEn: 'Five ways to make thumbnail text easier to read', titleZh: '让封面文字更易读的 5 个排版技巧' }
+      : card)
+  );
   const [candidateSlot, setCandidateSlot] = useState<number>(1);
   const [composerState, setComposerState] = useState<ComposerState>(DEFAULT_COMPOSER_STATE);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -308,8 +312,8 @@ export const App: React.FC = () => {
     localStorage.setItem('thumblab-lang', next);
     setTitle(
       next === 'zh'
-        ? '实测 8 大平台封面安全区：为什么你的高赞视频总被角标挡住关键信息？'
-        : 'I Audited 8 Platform Cover Safe-Zones: Why Your Best Thumbnail Loses Clicks'
+        ? '时长角标会挡住标题吗？对比八种信息流里的封面安全区'
+        : 'Will the duration badge cover your headline? A look at eight feed layouts'
     );
     if (activeSample !== 'custom') {
       loadSample(activeSample, next);
