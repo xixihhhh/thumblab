@@ -18,6 +18,7 @@ import {
   isEditableTarget,
   isInAppWebView,
 } from '../src/engine/privacy-audit.js';
+import { needsHeicDecoder } from '../src/ui/cover-decoder.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
@@ -46,6 +47,23 @@ describe('ThumbLab pure-local lazy HEIC/HEIF decoding', () => {
     ]);
     expect(hasHeicMagicBytes(fakeMp4)).toBe(false);
     expect(isHeicFile({ name: 'clip.mp4', type: 'video/mp4' }, fakeMp4)).toBe(false);
+  });
+
+  it('keeps native AVIF previews offline when the file also claims the generic mif1 brand', () => {
+    const header = fs.readFileSync(path.join(ROOT, 'tests/fixtures/cover.avif')).subarray(0, 64);
+    expect(header.toString('ascii', 8, 12)).toBe('avif');
+    expect(header.toString('ascii', 16, 20)).toBe('mif1');
+    const file = { name: 'cover.avif', type: 'image/avif' };
+    expect(needsHeicDecoder(file, header)).toBe(false);
+    const compatible = Buffer.from(header);
+    compatible.write('mif1', 8);
+    compatible.write('avis', 20);
+    expect(needsHeicDecoder({ name: 'image', type: '' }, compatible)).toBe(false);
+    compatible.writeUInt32BE(20, 0); // The following brand is outside the ftyp box.
+    expect(needsHeicDecoder({ name: 'image', type: '' }, compatible)).toBe(true);
+    const heic = Buffer.from(REAL_16X16_HEIC_BASE64, 'base64');
+    expect(needsHeicDecoder({ name: 'image', type: '' }, heic)).toBe(true);
+    expect(needsHeicDecoder({ name: 'image.heic', type: '' })).toBe(true);
   });
 
   it('decodes a real 16x16 iPhone HEIC container locally via bundled libheif-js WASM and audits it', async () => {

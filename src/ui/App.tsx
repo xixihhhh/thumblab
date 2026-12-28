@@ -20,7 +20,8 @@ import {
   renderComposedCover,
   renderStudioDemoToCanvas,
 } from '../engine/composer';
-import { decodeHeicBuffer, getHeicFallbackTip, isHeicFile } from '../engine/heic';
+import { decodeHeicBuffer, getHeicFallbackTip } from '../engine/heic';
+import { needsHeicDecoder } from './cover-decoder';
 import { isPlatformId } from '../engine/platforms';
 import {
   detectInitialLang,
@@ -326,7 +327,7 @@ export const App: React.FC = () => {
       headerBytes = undefined;
     }
 
-    if (isHeicFile(file, headerBytes)) {
+    if (needsHeicDecoder(file, headerBytes)) {
       showToast(t.heicDecodingToast, 'info', 8000);
       try {
         const rawBuf = await file.arrayBuffer();
