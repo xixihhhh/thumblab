@@ -196,11 +196,7 @@ export const App: React.FC = () => {
       ? '时长角标会挡住标题吗？对比八种信息流里的封面安全区'
       : 'Will the duration badge cover your headline? A look at eight feed layouts'
   );
-  const [peerCards, setPeerCards] = useState<PeerCard[]>(() =>
-    PEER_FEED_CARDS.map((card) => card.id === 'peer-3'
-      ? { ...card, titleEn: 'Five ways to make thumbnail text easier to read', titleZh: '让封面文字更易读的 5 个排版技巧' }
-      : card)
-  );
+  const [peerCards, setPeerCards] = useState<PeerCard[]>(PEER_FEED_CARDS);
   const [candidateSlot, setCandidateSlot] = useState<number>(1);
   const [composerState, setComposerState] = useState<ComposerState>(DEFAULT_COMPOSER_STATE);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
