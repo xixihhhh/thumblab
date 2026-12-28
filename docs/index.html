@@ -6,7 +6,7 @@
     <title>ThumbLab — Layout &amp; Safe-Zone Check</title>
     <meta
       name="description"
-      content="Check thumbnail occlusion, small-screen readability and contrast across eight simulated feeds. These layout heuristics do not predict impressions or click-through rate (CTR)."
+      content="Preview YouTube, Bilibili, Xiaohongshu, Twitch VOD and YouTube Shorts covers offline. Check safe zones, contrast and color vision. 模拟封面遮挡与小屏可读性，不预测真实点击率。"
     />
     <meta name="theme-color" content="#09090B" />
     <script>
@@ -21,10 +21,11 @@
 
     <!-- Open Graph / Social -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ThumbLab" />
     <meta property="og:title" content="ThumbLab — Layout &amp; Safe-Zone Check" />
     <meta
       property="og:description"
-      content="Check thumbnail occlusion, small-screen readability and contrast across eight simulated feeds. These layout heuristics do not predict impressions or click-through rate (CTR)."
+      content="Preview YouTube, Bilibili, Xiaohongshu, Twitch VOD and YouTube Shorts covers offline. Check safe zones, contrast and color vision. 模拟封面遮挡与小屏可读性，不预测真实点击率。"
     />
     <meta property="og:url" content="https://xixihhhh.github.io/thumblab/" />
     <meta property="og:image" content="https://xixihhhh.github.io/thumblab/assets/social-preview.png" />
@@ -48,13 +49,195 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "Offline layout and safe-zone checks for thumbnails. Scores estimate occlusion, readability and contrast. They do not predict impressions or click-through rate (CTR)."
+        "description": "Preview YouTube, Bilibili, Xiaohongshu, Twitch VOD and YouTube Shorts covers offline. Check safe zones, contrast and color vision. 模拟封面遮挡与小屏可读性，不预测真实点击率。",
+        "featureList": [
+          "Safe zones for YouTube, Bilibili, Xiaohongshu, Twitch VOD and YouTube Shorts",
+          "120 px squint test, grayscale and color vision simulations",
+          "Local WebP and AVIF preview in compatible browsers",
+          "Side-by-side layout comparisons using simulated feeds"
+        ],
+        "image": "https://xixihhhh.github.io/thumblab/assets/social-preview.png",
+        "inLanguage": [
+          "zh-CN",
+          "en"
+        ]
       }
     </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "inLanguage": "en",
+            "name": "Where can platform controls hide my title?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On YouTube, check the bottom-right duration badge. Bilibili adds a bar along the bottom. Look for the top-right badge on a 3:4 Xiaohongshu cover, the timer and progress bar on a Twitch VOD, and the menu and bottom caption on the YouTube Shorts grid. Move critical text and faces inside the safe zone."
+            }
+          },
+          {
+            "@type": "Question",
+            "inLanguage": "en",
+            "name": "Will the cover still read on a small screen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Try the 120 px squint test, then switch between light and dark feeds. Grayscale helps reveal weak contrast. Simulate deuteranopia, protanopia or tritanopia to check whether color alone separates the subject from the background. These views approximate perception."
+            }
+          },
+          {
+            "@type": "Question",
+            "inLanguage": "en",
+            "name": "Can I preview WebP and AVIF files offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open the PWA online first and let it finish caching. With the site data intact, drop a local WebP or AVIF file into a browser that supports that format. Images stay on your device. If a format does not open, try a PNG or JPEG copy."
+            }
+          },
+          {
+            "@type": "Question",
+            "inLanguage": "en",
+            "name": "What does the layout score measure?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Compare up to three versions for overlay risk, small-screen readability, contrast and edges that blend into the feed. The example cards use fictional data. Scores do not predict impressions or click-through rate (CTR). Use your platform analytics for real audience results."
+            }
+          },
+          {
+            "@type": "Question",
+            "inLanguage": "zh-CN",
+            "name": "不同平台的封面安全区在哪里？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "YouTube 首页要避开右下角时长，B 站要留出底部播放和弹幕栏，小红书 3:4 封面要检查右上角角标。Twitch VOD 回放有左上角时长和底部进度条，YouTube Shorts 网格还会叠加菜单和底部标题。把人脸和关键词移出遮挡区，再分别检查裁切。"
+            }
+          },
+          {
+            "@type": "Question",
+            "inLanguage": "zh-CN",
+            "name": "怎样模拟手机小图和不同的色觉？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "在 120 像素眯眼测试里看标题是否还能读清，切换深浅背景检查边缘。灰度模式能帮助检查明暗层次。再试红色盲、绿色盲和蓝色盲模拟，看看去掉颜色线索后还能否分清主体。模拟只能近似呈现不同的视觉体验。"
+            }
+          },
+          {
+            "@type": "Question",
+            "inLanguage": "zh-CN",
+            "name": "断网后还能预览 WebP 和 AVIF 吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "首次联网打开 PWA 并等待缓存完成。保留站点数据后，在支持相应格式的浏览器里拖入 WebP 或 AVIF 文件，即可离线预览。图片留在本机。若浏览器无法解码，可换用 PNG 或 JPEG 副本。"
+            }
+          },
+          {
+            "@type": "Question",
+            "inLanguage": "zh-CN",
+            "name": "版式分数能说明什么？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "最多同时对比三张候选封面，查看安全区遮挡、小图可读性、对比度和边缘融入背景的风险。信息流卡片使用虚构样例数据，评分不能预测真实曝光量或点击率，也不代表实际投放效果。发布表现请看平台后台。"
+            }
+          }
+        ]
+      }
+    </script>
+    <style>
+      /* React replaces this guide on mount. Leave it readable if the app cannot start. */
+      html:has(.start), body:has(.start), #root:has(.start) {
+        height: auto;
+        overflow: visible;
+        background: #101013;
+      }
+      .start {
+        box-sizing: border-box;
+        max-width: 1060px;
+        padding: 0 clamp(20px, 5vw, 50px) 4rem;
+        margin: auto;
+        color: #fafafa;
+        font: 16px/1.65 system-ui, sans-serif;
+        overflow-wrap: anywhere;
+      }
+      .start header, .start nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+      .start header { justify-content: space-between; border-bottom: 1px solid #373740; padding: 20px 0; }
+      .start strong { font-size: 21px; }
+      .start a { color: #8be0c2; text-underline-offset: 4px; font-weight: 600; }
+      .start article { padding: clamp(28px, 5vw, 56px) 0; border-bottom: 1px solid #373740; }
+      .start article > :first-child { font-size: clamp(27px, 4vw, 44px); line-height: 1.2; margin: 0; }
+      .start p { margin: 10px 0 0; max-width: 70ch; color: #c0c1c9; }
+      .start article > p { font-size: 18px; }
+      .start article > p[lang] { font-size: 16px; }
+      .start .answers { display: grid; gap: 24px 40px; margin: 30px 0 22px; }
+      .start section > :first-child { font-size: 18px; line-height: 1.4; margin: 0; }
+      @media (min-width: 760px) {
+        .start .answers { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
     <script type="module" crossorigin src="./assets/index-CAM6CFUP.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Bh9fqsuj.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="start">
+        <header>
+          <strong>ThumbLab</strong>
+          <nav>
+            <a href="#zh-CN">中文</a>
+            <a href="https://github.com/xixihhhh/thumblab">GitHub</a>
+          </nav>
+        </header>
+        <article id="en" lang="en">
+          <h1>Check what covers your thumbnail</h1>
+          <p>Preview a cover in eight simulated feeds, compare the crop and overlays, then check whether the title still reads at phone size.</p>
+          <p lang="zh-CN">在八种模拟信息流里对比封面裁切、角标遮挡和小屏可读性。先用样例检查平台安全区，也可以拖入自己的图片，在本机对比多个版本。</p>
+          <div class="answers">
+            <section>
+              <h2>Where can platform controls hide my title?</h2>
+              <p>On YouTube, check the bottom-right duration badge. Bilibili adds a bar along the bottom. Look for the top-right badge on a 3:4 Xiaohongshu cover, the timer and progress bar on a Twitch VOD, and the menu and bottom caption on the YouTube Shorts grid. Move critical text and faces inside the safe zone.</p>
+            </section>
+            <section>
+              <h2>Will the cover still read on a small screen?</h2>
+              <p>Try the 120 px squint test, then switch between light and dark feeds. Grayscale helps reveal weak contrast. Simulate deuteranopia, protanopia or tritanopia to check whether color alone separates the subject from the background. These views approximate perception.</p>
+            </section>
+            <section>
+              <h2>Can I preview WebP and AVIF files offline?</h2>
+              <p>Open the PWA online first and let it finish caching. With the site data intact, drop a local WebP or AVIF file into a browser that supports that format. Images stay on your device. If a format does not open, try a PNG or JPEG copy.</p>
+            </section>
+            <section>
+              <h2>What does the layout score measure?</h2>
+              <p>Compare up to three versions for overlay risk, small-screen readability, contrast and edges that blend into the feed. The example cards use fictional data. Scores do not predict impressions or click-through rate (CTR). Use your platform analytics for real audience results.</p>
+            </section>
+          </div>
+          <a href="https://github.com/xixihhhh/thumblab/blob/main/README.md">Read the full guide</a>
+        </article>
+        <article id="zh-CN" lang="zh-CN">
+          <h2>看看封面上哪些地方会被挡住</h2>
+          <div class="answers">
+            <section>
+              <h3>不同平台的封面安全区在哪里？</h3>
+              <p>YouTube 首页要避开右下角时长，B 站要留出底部播放和弹幕栏，小红书 3:4 封面要检查右上角角标。Twitch VOD 回放有左上角时长和底部进度条，YouTube Shorts 网格还会叠加菜单和底部标题。把人脸和关键词移出遮挡区，再分别检查裁切。</p>
+            </section>
+            <section>
+              <h3>怎样模拟手机小图和不同的色觉？</h3>
+              <p>在 120 像素眯眼测试里看标题是否还能读清，切换深浅背景检查边缘。灰度模式能帮助检查明暗层次。再试红色盲、绿色盲和蓝色盲模拟，看看去掉颜色线索后还能否分清主体。模拟只能近似呈现不同的视觉体验。</p>
+            </section>
+            <section>
+              <h3>断网后还能预览 WebP 和 AVIF 吗？</h3>
+              <p>首次联网打开 PWA 并等待缓存完成。保留站点数据后，在支持相应格式的浏览器里拖入 WebP 或 AVIF 文件，即可离线预览。图片留在本机。若浏览器无法解码，可换用 PNG 或 JPEG 副本。</p>
+            </section>
+            <section>
+              <h3>版式分数能说明什么？</h3>
+              <p>最多同时对比三张候选封面，查看安全区遮挡、小图可读性、对比度和边缘融入背景的风险。信息流卡片使用虚构样例数据，评分不能预测真实曝光量或点击率，也不代表实际投放效果。发布表现请看平台后台。</p>
+            </section>
+          </div>
+          <a href="https://github.com/xixihhhh/thumblab/blob/main/README.zh-CN.md">阅读完整使用指南</a>
+        </article>
+        <noscript>
+          <p lang="zh-CN">启用 JavaScript 即可打开封面预览。</p>
+          <p lang="en">Enable JavaScript to open the cover preview.</p>
+        </noscript>
+      </main>
+    </div>
   </body>
 </html>
