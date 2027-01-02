@@ -22,20 +22,20 @@ Treat scores and A/B/C rankings as heuristics for layout, occlusion and readabil
 
 ```bash
 # Audit local PNG/JPEG/WebP/AVIF cover with deterministic JSON output
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json
 
 # Head-to-head A/B or A/B/C cover comparison across all 8 platforms
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab compare cover-a.png cover-b.png [cover-c.png] --platform all --json
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz thumblab compare cover-a.png cover-b.png [cover-c.png] --platform all --json
 
 # Enforce CI quality gates (non-zero exit on low layout score or safe-zone collision)
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab audit cover.png --platform youtube,tiktok --min-score 80 --fail-on-occlusion
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz thumblab audit cover.png --platform youtube,tiktok --min-score 80 --fail-on-occlusion
 
 # Render visual safe-zone overlay diagnostics (PNG or SVG)
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab render cover.png --platform youtube --out yt-safezone.png
-npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab render cover.png --platform wechat --out wechat-safezone.svg
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz thumblab render cover.png --platform youtube --out yt-safezone.png
+npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz thumblab render cover.png --platform wechat --out wechat-safezone.svg
 ```
 
-## MCP Tools (`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab mcp`)
+## MCP Tools (`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz thumblab mcp`)
 
 1. **`audit_thumbnail`**: Pass `imagePath` (or `imageBase64` / `sample`), optional `platforms[]`, `title`, and `theme` (`dark` | `light`) to receive composite layout grade (`S/A/B/C/D`), exact per-zone occlusion `%`, 120px squint metrics, WCAG 2.1 contrast, border-melt warnings, and fix actions.
 2. **`compare_thumbnails`**: Pass 2–3 `candidates` (`imagePath` / `imageBase64` / `sample`), optional `platforms[]`, and `focusPlatform` (`all` or a platform id) to receive ranked candidates, exact point delta badges, per-dimension wins, per-platform winners, and the overall winner.

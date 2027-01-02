@@ -2,6 +2,12 @@
 
 All notable changes to **ThumbLab (封测实验室)** are documented in this file.
 
+## [0.4.1] - 2027-01-02
+
+- **Full MCP 2026 Tool Annotations (3/3 tools)**: Added `annotations` (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) across all 3 stdio MCP tools (`audit_thumbnail`, `render_safezone_report`, `compare_thumbnails`) and enforced explicit boolean-hint assertions in `tests/cli-mcp.test.ts`.
+- **Official Plugin Directory Manifest & Brand Icon**: Added `.claude-plugin/plugin.json` and a bespoke 512×512 PNG brand icon (`.claude-plugin/icon.png`), passing `claude plugin validate --strict .` with 0 `ICON_MISSING`.
+- Refreshed offline PWA service worker cache key (`thumblab-v0.4.1-*`) and metadata to `v0.4.1`.
+
 ## [0.4.0] - 2026-12-27
 
 - Simulate Twitch VOD and YouTube Shorts Grid, with matching safe zones in the feed, auditor, comparison and exported scorecards.

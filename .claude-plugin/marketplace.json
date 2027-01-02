@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Local thumbnail checks for platform overlays, cropping and small-screen readability.",
-    "version": "0.4.0"
+    "version": "0.4.1"
   },
   "plugins": [
     {
@@ -15,12 +15,12 @@
       "strict": false,
       "skills": ["./thumblab"],
       "description": "Audit YouTube, Twitch VOD, Shorts Grid, Bilibili, Xiaohongshu, Douyin, TikTok, and WeChat covers deterministically for safe-zone occlusion, 120px squint legibility, and Dark Mode border melt.",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "license": "MIT",
       "mcpServers": {
         "thumblab": {
           "command": "npx",
-          "args": ["-y", "--package", "https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz", "thumblab", "mcp"]
+          "args": ["-y", "--package", "https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz", "thumblab", "mcp"]
         }
       }
     }

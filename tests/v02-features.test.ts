@@ -63,10 +63,10 @@ describe('ThumbLab v0.2.0 language detection, live privacy audit & shareable Aud
     expect(gradeToTone('D')).toBe('fail');
   });
 
-  it('uses v0.4.0 version and zero-404 GitHub Release tarball URL for npx commands', () => {
-    expect(ENGINE_VERSION).toBe('0.4.0');
+  it('uses v0.4.1 version and zero-404 GitHub Release tarball URL for npx commands', () => {
+    expect(ENGINE_VERSION).toBe('0.4.1');
     expect(THUMBLAB_NPX_BASE).toBe(
-      'npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab',
+      'npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz thumblab',
     );
   });
 });

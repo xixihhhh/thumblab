@@ -1,0 +1,26 @@
+{
+  "name": "thumblab",
+  "version": "0.4.1",
+  "description": "Audit and compare YouTube, Twitch VOD, Shorts Grid, Bilibili, Xiaohongshu, Douyin, TikTok, and WeChat thumbnails deterministically for safe-zone occlusion, 120px squint legibility, and Dark Mode edge blending via 3 local stdio MCP tools.",
+  "icon": "./.claude-plugin/icon.png",
+  "author": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "homepage": "https://xixihhhh.github.io/thumblab/",
+  "repository": "https://github.com/xixihhhh/thumblab",
+  "license": "MIT",
+  "skills": ["./skills/thumblab"],
+  "mcpServers": {
+    "thumblab": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "--package",
+        "https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz",
+        "thumblab",
+        "mcp"
+      ]
+    }
+  }
+}

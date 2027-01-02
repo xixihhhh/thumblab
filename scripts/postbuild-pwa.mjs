@@ -143,7 +143,7 @@ const precacheList = [
 
 const buildId = createHash('sha256').update(indexHtml).digest('hex').slice(0, 12);
 const swSource = `const CACHE_PREFIX = 'thumblab-';
-const CACHE_NAME = 'thumblab-v0.4.0-${buildId}';
+const CACHE_NAME = 'thumblab-v0.4.1-${buildId}';
 const PRECACHE_URLS = ${JSON.stringify(precacheList, null, 2)};
 
 self.addEventListener('install', (event) => {
@@ -239,7 +239,7 @@ fs.writeFileSync(
 
 fs.writeFileSync(
   path.join(docsDir, 'llms.txt'),
-  `# ThumbLab (封测实验室) v0.4.0
+  `# ThumbLab (封测实验室) v0.4.1
 
 > Layout & Safe-Zone Check. Scores are visual heuristics. They do not predict impressions, click-through rate (CTR) or click gains. Sample feeds and A/B/C comparisons use no live audience data.
 
@@ -258,9 +258,9 @@ fs.writeFileSync(
 - Built-in Multi-Ratio Cover Composer with local video sharpness-peak frame extraction and 1-click 16:9 + 3:4 + 9:16 PNG export.
 - 1-Click Shareable Mobile/Desktop Safe-Zone Report PNG Export (\`Export Audit Card PNG\`) + touch-friendly 8-platform swipeable mobile rail (\`390×844\`).
 - The network panel counts cross-origin resources observed by the browser. It cannot measure upload bytes. Files are processed locally.
-- CLI: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json\`
-- CLI A/B Compare: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab compare cover-a.png cover-b.png [cover-c.png] --platform all --json\`
-- Stdio MCP Server: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.0/thumblab-0.4.0.tgz thumblab mcp\` exposing \`audit_thumbnail\`, \`compare_thumbnails\`, and \`render_safezone_report\`.
+- CLI: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz thumblab audit cover.png --platform youtube,bilibili,xiaohongshu,douyin --json\`
+- CLI A/B Compare: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz thumblab compare cover-a.png cover-b.png [cover-c.png] --platform all --json\`
+- Stdio MCP Server: \`npx -y --package https://github.com/xixihhhh/thumblab/releases/download/v0.4.1/thumblab-0.4.1.tgz thumblab mcp\` exposing \`audit_thumbnail\`, \`compare_thumbnails\`, and \`render_safezone_report\`.
 `,
   'utf8',
 );

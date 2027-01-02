@@ -76,7 +76,7 @@ describe('CLI image I/O and audit commands', () => {
 
     const ver = runCli(['--version']);
     expect(ver.exitCode).toBe(0);
-    expect(ver.stdout).toContain('0.4.0');
+    expect(ver.stdout).toContain('0.4.1');
   });
 
   it('audits real PNG files and outputs valid deterministic JSON', () => {
@@ -163,6 +163,14 @@ describe('Built-in stdio MCP server protocol', () => {
       'render_safezone_report',
       'compare_thumbnails',
     ]);
+    for (const tool of tools) {
+      expect(typeof tool.annotations?.title).toBe('string');
+      expect(tool.annotations.title.length).toBeGreaterThan(0);
+      expect(typeof tool.annotations?.readOnlyHint).toBe('boolean');
+      expect(typeof tool.annotations?.destructiveHint).toBe('boolean');
+      expect(typeof tool.annotations?.idempotentHint).toBe('boolean');
+      expect(typeof tool.annotations?.openWorldHint).toBe('boolean');
+    }
   });
 
   it('executes audit_thumbnail tool with imagePath and imageBase64', () => {
@@ -286,6 +294,13 @@ describe('Built-in stdio MCP server protocol', () => {
     expect(lines).toHaveLength(3);
     expect(lines[0].result.serverInfo.name).toBe('thumblab');
     expect(lines[1].result.tools).toHaveLength(3);
+    for (const tool of lines[1].result.tools as Array<{ annotations?: Record<string, unknown> }>) {
+      expect(typeof tool.annotations?.title).toBe('string');
+      expect(typeof tool.annotations?.readOnlyHint).toBe('boolean');
+      expect(typeof tool.annotations?.destructiveHint).toBe('boolean');
+      expect(typeof tool.annotations?.idempotentHint).toBe('boolean');
+      expect(typeof tool.annotations?.openWorldHint).toBe('boolean');
+    }
     const parsedReport = JSON.parse(lines[2].result.content[0].text);
     expect(parsedReport.platforms).toHaveLength(2);
     expect(parsedReport.overallScore).toBeGreaterThanOrEqual(80);

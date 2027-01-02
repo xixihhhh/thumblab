@@ -45,6 +45,13 @@ export const MCP_TOOLS = [
     name: 'audit_thumbnail',
     description:
       'Run deterministic 100% local CTR visual audit on a thumbnail image across YouTube, Twitch VOD, Shorts Grid, Bilibili, Xiaohongshu, Douyin, TikTok/Reels, and WeChat safe-zones, 120px mobile squint-test legibility, WCAG contrast, and dark/light feed edge blending.',
+    annotations: {
+      title: 'Audit Thumbnail CTR',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -82,6 +89,13 @@ export const MCP_TOOLS = [
     name: 'render_safezone_report',
     description:
       'Render a deterministic platform safe-zone overlay report (SVG, PNG, or Markdown summary) highlighting exact UI dead-zones and occlusion risk percentages. Optionally writes the output artifact to outputPath.',
+    annotations: {
+      title: 'Render Safe-Zone Report',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -120,6 +134,13 @@ export const MCP_TOOLS = [
     name: 'compare_thumbnails',
     description:
       'Run deterministic A/B or A/B/C head-to-head cover comparison across a single platform or all 8 platforms simultaneously, returning ranked candidates, exact point delta badges, per-dimension wins (Safe-Zone / Squint / WCAG / Dark-Pop), per-platform winners, and the overall WINNER.',
+    annotations: {
+      title: 'Compare Thumbnail Candidates',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
